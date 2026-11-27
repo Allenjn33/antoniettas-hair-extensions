@@ -15,7 +15,7 @@
 <meta property="og:locale" content="de_DE">
 <link rel="icon" type="image/png" href="../images/favicon.png">
 <link rel="apple-touch-icon" href="../images/favicon.png">
-<link rel="stylesheet" href="../style.css?v=69">
+<link rel="stylesheet" href="../style.css?v=70">
 <noscript><style>body{opacity:1}</style></noscript>
 <script type="application/ld+json">
 {
@@ -160,9 +160,10 @@
             <li><span>2</span><div><strong>Kostenlose Beratung</strong>Wir finden gemeinsam Farbe, Länge und Menge.</div></li>
             <li><span>3</span><div><strong>Direkt loslegen</strong>Deine Extensions noch am selben Tag.</div></li>
           </ol>
-          <p class="booking-start-wrap"><a href="https://shop.antonietta-hairextensions.de/termin" class="btn btn-dark booking-start" id="bookingStart">Termin online buchen</a></p>
+          <p class="booking-start-wrap"><button type="button" class="btn btn-dark booking-start" id="bookingStart">Termin online buchen</button></p>
           <p class="booking-note">Du wählst Behandlung, Tag und Uhrzeit. Antonietta bestätigt deinen Termin persönlich per E-Mail. Bezahlt wird im Studio.</p>
         </div>
+        <div class="booking-frame" id="bookingFrame" hidden></div>
       </div>
 
       <aside class="booking-direct">
@@ -294,6 +295,34 @@
   </div>
 </div>
 
-<script src="../script.js?v=35"></script>
+<script src="../script.js?v=36"></script>
+<script>
+(function(){
+  var base='https://shop.antonietta-hairextensions.de/termin/einbetten';
+  var frame=document.getElementById('bookingFrame'),choose=document.getElementById('bookingChoose'),start=document.getElementById('bookingStart'),grid=document.getElementById('bookingGrid');
+  if(!frame||!choose||!start)return;
+  var art=new URLSearchParams(location.search).get('behandlung');
+  function open(scroll){
+    var f=document.createElement('iframe');
+    f.src=base+(art?'?behandlung='+encodeURIComponent(art):'');
+    f.title='Termin buchen';f.loading='eager';f.style.height='900px';
+    frame.innerHTML='';
+    var back=document.createElement('button');
+    back.type='button';back.className='booking-back';back.textContent='\u2190 Zurück';
+    back.addEventListener('click',function(){frame.hidden=true;frame.innerHTML='';choose.hidden=false;if(grid)grid.classList.remove('is-open');});
+    frame.appendChild(back);frame.appendChild(f);
+    choose.hidden=true;frame.hidden=false;if(grid)grid.classList.add('is-open');
+    if(scroll)frame.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  window.addEventListener('message',function(e){
+    if(e.origin!=='https://shop.antonietta-hairextensions.de'||!e.data)return;
+    var f=frame.querySelector('iframe');if(!f)return;
+    if(e.data.type==='antonietta-termin-hoehe')f.style.height=Math.max(400,e.data.height+8)+'px';
+    if(e.data.type==='antonietta-termin-fertig')frame.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  start.addEventListener('click',function(){open(true);});
+  if(art||location.hash==='#buchen')open(true);
+})();
+</script>
 </body>
 </html>
