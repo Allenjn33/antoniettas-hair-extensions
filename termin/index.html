@@ -160,10 +160,9 @@
             <li><span>2</span><div><strong>Kostenlose Beratung</strong>Wir finden gemeinsam Farbe, Länge und Menge.</div></li>
             <li><span>3</span><div><strong>Direkt loslegen</strong>Deine Extensions noch am selben Tag.</div></li>
           </ol>
-          <p class="booking-start-wrap"><button type="button" class="btn btn-dark booking-start" id="bookingStart">Termin online buchen</button></p>
-          <p class="booking-note">Mit dem Klick lädst du den Kalender von Setmore. Dabei werden Daten an Setmore übertragen, mehr dazu in der <a href="https://shop.antonietta-hairextensions.de/datenschutz">Datenschutzerklärung</a>.</p>
+          <p class="booking-start-wrap"><a href="https://shop.antonietta-hairextensions.de/termin" class="btn btn-dark booking-start" id="bookingStart">Termin online buchen</a></p>
+          <p class="booking-note">Du wählst Behandlung, Tag und Uhrzeit. Antonietta bestätigt deinen Termin persönlich per E-Mail. Bezahlt wird im Studio.</p>
         </div>
-        <div class="booking-frame" id="bookingFrame" hidden></div>
       </div>
 
       <aside class="booking-direct">
@@ -296,25 +295,5 @@
 </div>
 
 <script src="../script.js?v=35"></script>
-<script>
-(function(){
-  var url='https://antoniettahairextensionsstudio.setmore.com/';
-  var frame=document.getElementById('bookingFrame'),choose=document.getElementById('bookingChoose'),start=document.getElementById('bookingStart');
-  if(!frame||!choose||!start)return;
-  start.addEventListener('click',function(){
-    var f=document.createElement('iframe');
-    f.src=url;
-    f.title='Terminbuchung';
-    f.loading='eager';
-    frame.innerHTML='';
-    var back=document.createElement('button');
-    back.type='button';back.className='booking-back';back.textContent='\u2190 Zurück';
-    back.addEventListener('click',function(){frame.hidden=true;frame.innerHTML='';choose.hidden=false;var g=document.getElementById('bookingGrid');if(g)g.classList.remove('is-open');});
-    frame.appendChild(back);frame.appendChild(f);
-    choose.hidden=true;frame.hidden=false;var g=document.getElementById('bookingGrid');if(g)g.classList.add('is-open');
-    frame.scrollIntoView({behavior:'smooth',block:'start'});
-  });
-})();
-</script>
 </body>
 </html>
