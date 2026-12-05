@@ -2483,3 +2483,49 @@ body.page-loaded {
 .hero-trust { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 14px auto 0; font-size: 13px; letter-spacing: .04em; color: rgba(255,255,255,.88); }
 .hero-trust span + span::before { content: "·"; margin-right: 18px; color: var(--gold); }
 @media (max-width: 480px) { .hero-trust { font-size: 12px; gap: 4px 12px; } .hero-trust span + span::before { margin-right: 12px; } }
+
+/* Preisseite v2: Angebote oben, reguläre Preise getrennt */
+.pp-hero { padding-bottom: 32px; }
+.pp-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 26px auto 0; max-width: 860px; }
+.pp-jump a { border: 1px solid #ddd; padding: 9px 16px; font-size: 13px; letter-spacing: .04em; color: var(--black); text-decoration: none; transition: border-color .2s, color .2s; }
+.pp-jump a:hover { border-color: var(--gold); color: var(--gold); }
+.pp-jump a.is-offer { background: var(--black); color: var(--white); border-color: var(--black); }
+.pp-jump a.is-offer:hover { color: var(--gold); }
+.pp-eyebrow { text-align: center; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+.pp-offers { background: var(--black); color: var(--white); padding: 72px 0; scroll-margin-top: 80px; }
+.pp-offers h2 { color: var(--white); text-align: center; margin-bottom: 36px; }
+.pp-offer-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 22px; max-width: 960px; margin: 0 auto; }
+.pp-offer-card { border: 1px solid rgba(255,255,255,.18); padding: 34px 30px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.pp-offer-card.is-main { border: 1px solid var(--gold); background: linear-gradient(180deg, rgba(184,151,90,.14), rgba(184,151,90,0) 70%); }
+.pp-offer-card h3 { font-family: 'Georgia', serif; font-weight: 400; font-size: 26px; color: var(--white); margin: 14px 0 8px; }
+.pp-offer-card:not(.is-main) h3 { font-size: 22px; }
+.pp-offer-what { color: rgba(255,255,255,.78); font-size: 15px; max-width: 420px; margin-bottom: 16px; }
+.pp-tag { display: inline-block; border: 1px solid var(--gold); color: var(--gold); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding: 5px 12px; }
+.pp-offer-price { display: flex; align-items: baseline; justify-content: center; gap: 16px; margin: 4px 0 2px; }
+.pp-old { font-size: 18px; color: rgba(255,255,255,.55); text-decoration: line-through; }
+.pp-new { font-family: 'Georgia', serif; font-size: 56px; line-height: 1; color: var(--gold); }
+.pp-save { font-size: 13px; letter-spacing: .06em; color: rgba(255,255,255,.85); margin-bottom: 22px; }
+.pp-offer-card .btn { background: var(--white); color: var(--black); border-color: var(--white); margin-top: auto; }
+.pp-offer-card .btn:hover { background: var(--gold); border-color: var(--gold); color: var(--white); }
+.pp-offer-fine { margin-top: 14px; font-size: 12px; color: rgba(255,255,255,.6); }
+.pp-offer-fine a { color: rgba(255,255,255,.85); }
+.pp-choose { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 960px; margin: 30px auto 0; }
+.pp-choose-card { display: flex; flex-direction: column; border: 1px solid #e5e5e5; padding: 28px 24px; text-decoration: none; color: var(--black); transition: border-color .2s, transform .2s; }
+.pp-choose-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+.pp-choose-card h3 { font-family: 'Georgia', serif; font-weight: 400; font-size: 22px; margin: 8px 0 10px; }
+.pp-choose-card p { font-size: 15px; color: #444; }
+.pp-choose-meta { margin-top: auto; padding-top: 14px; font-size: 13px !important; color: var(--grey) !important; }
+.pp-choose-price { font-family: 'Georgia', serif; font-size: 22px; color: var(--black) !important; }
+.price-table tbody th small.pp-row-note { color: var(--grey); letter-spacing: 0; font-size: 12px; }
+#verlaengerung, #verdichtung, #auffuellen, #einzelpreise, #fragen { scroll-margin-top: 80px; }
+.pp-unit { display: flex; justify-content: center; gap: 20px; margin: 26px auto 0; flex-wrap: wrap; }
+.pp-unit-card { border: 1px solid #e5e5e5; padding: 24px 40px; text-align: center; display: flex; flex-direction: column; min-width: 200px; }
+.pp-unit-len { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--grey); }
+.pp-unit-price { font-family: 'Georgia', serif; font-size: 40px; line-height: 1.2; }
+.pp-unit-per { font-size: 13px; color: var(--grey); }
+@media (max-width: 860px) {
+  .pp-offer-grid, .pp-choose { grid-template-columns: 1fr; }
+  .pp-offers { padding: 52px 0; }
+  .pp-new { font-size: 46px; }
+  .pp-jump a { padding: 8px 12px; font-size: 12px; }
+}
