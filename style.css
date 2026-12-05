@@ -2529,3 +2529,5 @@ body.page-loaded {
   .pp-new { font-size: 46px; }
   .pp-jump a { padding: 8px 12px; font-size: 12px; }
 }
+.offer-call { display: block; margin-top: 12px; color: rgba(255,255,255,.85); font-size: 14px; letter-spacing: .04em; }
+.offer-hero .offer-call:hover { color: var(--gold); }
