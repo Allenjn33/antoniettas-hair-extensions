@@ -90,7 +90,13 @@
 .tb-day.on small{color:#cfc7b8}
 .tb-day.on .tw-left{color:#e8c27a}
 .tw-times{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.tw-xmas{border-color:var(--gold)}
+.tw-xmas{border-color:var(--gold);cursor:default}
+.tw-addon{display:flex;align-items:center;gap:12px;min-height:60px;padding:14px 16px;border:1px dashed #d6cdbc;border-radius:12px;background:#fff;cursor:pointer}
+.tw-addon input{width:20px;height:20px;accent-color:var(--gold);flex:none}
+.tw-addon span{display:flex;flex-direction:column;gap:3px;flex:1}
+.tw-addon small{color:#6b6356;font-size:13px}
+.tw-addon b.soft{font-weight:500;font-size:14px;color:#8a7a5a;white-space:nowrap}
+.tw-addon:has(input:checked){border:2px solid var(--gold);border-style:solid;padding:13px 15px}
 .tw-xmas em{font-style:normal;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#8a6a2f}
 .tour-xmas{display:inline-flex;flex-direction:column;gap:2px;margin:0 0 26px;padding:12px 22px;border:1px solid var(--gold);color:#fff}
 .tour-xmas small{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
@@ -206,21 +212,21 @@
 
       <div class="tb" data-step="wahl">
         <section class="tb-step">
-          <h3 class="tb-label">1. Behandlung</h3>
+          <h3 class="tb-label">1. Deine Behandlung</h3>
           <div class="tb-services">
             
-            <button type="button" class="tb-service tw-xmas" data-service="Weihnachtsangebot: 120 Strähnen, 50 oder 65 cm" aria-pressed="false"><span><em>Weihnachtsangebot für alle</em><strong>120 Strähnen · 50 oder 65 cm</strong><small>Bonding Extensions aus Echthaar · ca. 3 Std · inkl. Beratung</small></span><b>470 €</b></button>
-            <button type="button" class="tb-service" data-service="Bonding Extensions einsetzen" aria-pressed="false"><span><strong>Bonding Extensions einsetzen</strong><small>ca. 3 Std · inkl. 15 Min Beratung vor Ort</small></span><b class="soft">nach Beratung</b></button>
+            <button type="button" class="tb-service tw-xmas on" data-service="Weihnachtsangebot: 120 Strähnen, 50 oder 65 cm" aria-pressed="true"><span><em>Weihnachtsangebot für alle</em><strong>120 Strähnen · 50 oder 65 cm</strong><small>Bonding Extensions aus Echthaar · ca. 3 Std · inkl. Beratung</small></span><b>470 €</b></button>
+            <label class="tw-addon"><input type="checkbox" id="twEntfernen"><span><strong>Alte Extensions vorher entfernen</strong><small>Falls du schon Extensions trägst · ca. 1 Std zusätzlich</small></span><b class="soft">nach Aufwand</b></label>
           </div>
         </section>
         <section class="tb-step">
           <h3 class="tb-label">2. Tag</h3>
           <div class="tw-days">
-            <button type="button" class="tb-day" data-day="Sonntag, 13. Dezember" aria-pressed="false"><small>Sonntag</small><strong>13. Dez</strong><small class="tw-left">Frankfurt</small></button>
+            <button type="button" class="tb-day on" data-day="Sonntag, 13. Dezember" aria-pressed="true"><small>Sonntag</small><strong>13. Dez</strong><small class="tw-left">Frankfurt</small></button>
           </div>
         </section>
         <section class="tb-step">
-          <h3 class="tb-label">3. Wunschzeit</h3>
+          <h3 class="tb-label">3. Wunschzeit wählen</h3>
           <div class="tw-times">
             <button type="button" class="tb-time" data-time="08:00" aria-pressed="false">08:00</button>
             <button type="button" class="tb-time" data-time="11:30" aria-pressed="false">11:30</button>
@@ -295,7 +301,7 @@
 <script>
 (function(){
   var w=document.getElementById('tw'); if(!w) return;
-  var st={service:'',day:'',time:''};
+  var st={service:'Weihnachtsangebot: 120 Strähnen, 50 oder 65 cm',day:'Sonntag, 13. Dezember',time:''};
   var ref=new URLSearchParams(location.search).get('r');
   var API=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:3000/api/termine/tour':'https://shop.antonietta-hairextensions.de/api/termine/tour';
   fetch(API+'?tour=frankfurt').then(function(r){return r.json()}).then(function(d){
@@ -309,7 +315,8 @@
   }).catch(function(){});
   function show(n){w.querySelectorAll('[data-step]').forEach(function(e){e.hidden=e.getAttribute('data-step')!==n});
     var t=w.getBoundingClientRect().top+scrollY-110; if(Math.abs(scrollY-t)>200) scrollTo({top:t,behavior:'smooth'});}
-  function sum(){return st.service+'<br>'+st.day+' · '+(st.time==='Egal'?'Uhrzeit egal':'Wunschzeit '+st.time+' Uhr');}
+  function behandlung(){return st.service+(document.getElementById('twEntfernen').checked?' + alte Extensions entfernen':'');}
+  function sum(){return behandlung()+'<br>'+st.day+' · '+(st.time==='Egal'?'Uhrzeit egal':'Wunschzeit '+st.time+' Uhr');}
   function pick(attr,key){
     w.querySelectorAll('['+attr+']').forEach(function(b){b.addEventListener('click',function(){
       w.querySelectorAll('['+attr+']').forEach(function(x){x.classList.remove('on');x.setAttribute('aria-pressed','false')});
@@ -331,7 +338,7 @@
     err.hidden=true;
     var btn=f.querySelector('[type=submit]'); btn.disabled=true; btn.textContent='Wird gesendet …';
     var v=f.vorname.value.trim();
-    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tour:'frankfurt',vorname:v,nachname:f.nachname.value.trim(),tel:f.tel.value.trim(),mail:f.mail.value.trim(),behandlung:st.service,tag:st.day,zeit:st.time,ref:ref,consent:f.consent.checked,website:f.website.value})})
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tour:'frankfurt',vorname:v,nachname:f.nachname.value.trim(),tel:f.tel.value.trim(),mail:f.mail.value.trim(),behandlung:behandlung(),tag:st.day,zeit:st.time,ref:ref,consent:f.consent.checked,website:f.website.value})})
       .then(function(r){return r.json().then(function(d){if(!r.ok||!d.ok)throw new Error(d.error||'Fehler');return d})})
       .then(function(d){
         var link=location.origin+location.pathname+'?r='+d.code;
