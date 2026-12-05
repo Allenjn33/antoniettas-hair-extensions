@@ -112,7 +112,7 @@
 .tw-note strong{display:block;font-size:15px;margin-bottom:4px}
 .tw-boost{width:100%;padding:18px;border:1px solid #ded6c7;border-radius:12px;background:#fff}
 .tw-wa{width:100%;background:#111}
-[data-step][hidden]{display:none!important}
+[data-step][hidden],.tw[hidden],.tw-bald[hidden]{display:none!important}
 @media(max-width:520px){.tw-times{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tour-booster{background:var(--black);color:#fff}
 .tour-booster-inner{display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:space-between}
@@ -184,7 +184,18 @@
   <div class="container">
     <h2 class="reveal" style="text-align:center">Platz vormerken</h2>
     <p class="kontakt-intro reveal" style="text-align:center;margin:0 auto 32px">Sa 12. &amp; So 13. Dezember in Frankfurt · nur 8 Plätze</p>
-    <div class="tb-wrap tw" id="tw">
+    <div class="tb-wrap tw-bald" id="twBald">
+      <div class="tw-note" style="text-align:center;padding:28px">
+        <strong style="font-size:20px;font-family:Georgia,serif;font-weight:400">Die Anmeldung startet bald</strong>
+        Die Warteliste für Frankfurt öffnet in Kürze. Folge uns, dann verpasst du den Start nicht.
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px">
+          <a class="tb-btn" style="background:#111" href="https://www.instagram.com/antonietta.hairextensions?utm_source=qr" target="_blank" rel="noopener">Instagram</a>
+          <a class="tb-btn" style="background:#111" href="https://www.tiktok.com/@antonietta.extensions" target="_blank" rel="noopener">TikTok</a>
+          <a class="tb-btn" href="https://wa.me/4917662839112?text=Hallo%2C%20bitte%20sag%20mir%20Bescheid%2C%20wenn%20die%20Anmeldung%20f%C3%BCr%20Frankfurt%20startet." target="_blank" rel="noopener">Per WhatsApp Bescheid bekommen</a>
+        </div>
+      </div>
+    </div>
+    <div class="tb-wrap tw" id="tw" hidden>
 
       <div class="tb" data-step="wahl">
         <section class="tb-step">
@@ -281,6 +292,7 @@
   var API=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:3000/api/termine/tour':'https://shop.antonietta-hairextensions.de/api/termine/tour';
   fetch(API+'?tour=frankfurt').then(function(r){return r.json()}).then(function(d){
     if(!d||!d.max) return;
+    if(d.offen){document.getElementById('twBald').hidden=true;w.hidden=false;}
     var top=document.querySelector('.tour-seats-top strong'); if(top) top.innerHTML=d.vergeben+'<span>/'+d.max+'</span>';
     var seats=document.querySelector('.tour-seats'); if(seats) seats.setAttribute('aria-label',d.vergeben+' von '+d.max+' Plätzen vergeben');
     var bars=document.querySelector('.tour-bars'); if(bars){var h='';for(var i=0;i<d.max;i++)h+='<i'+(i<d.vergeben?' class="on"':'')+'></i>';bars.innerHTML=h;bars.style.gridTemplateColumns='repeat('+d.max+',1fr)';}
