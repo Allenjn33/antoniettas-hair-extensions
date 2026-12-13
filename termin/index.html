@@ -148,7 +148,7 @@
   <div class="container">
     <p class="offer-popup-eyebrow booking-eyebrow">Studio in Saulheim · oder bei dir zu Hause</p>
     <h1>Termin buchen</h1>
-    <p class="booking-lead">Kein extra Beratungstermin nötig: Beratung und Haarverlängerung sind am selben Tag möglich. Die Beratung ist kostenlos, den Preis besprechen wir direkt vor Ort.</p>
+    <p class="booking-lead">Beratung kostenlos und am selben Tag. Wähl einfach unten Behandlung, Tag und Uhrzeit.</p>
 
     <div class="booking-grid" id="bookingGrid">
       <div class="booking-card" id="booking">
@@ -307,10 +307,7 @@
     f.src=base+(art?'?behandlung='+encodeURIComponent(art):'');
     f.title='Termin buchen';f.loading='eager';f.style.height='900px';
     frame.innerHTML='';
-    var back=document.createElement('button');
-    back.type='button';back.className='booking-back';back.textContent='\u2190 Zurück';
-    back.addEventListener('click',function(){frame.hidden=true;frame.innerHTML='';choose.hidden=false;if(grid)grid.classList.remove('is-open');});
-    frame.appendChild(back);frame.appendChild(f);
+    frame.appendChild(f);
     choose.hidden=true;frame.hidden=false;if(grid)grid.classList.add('is-open');
     if(scroll)frame.scrollIntoView({behavior:'smooth',block:'start'});
   }
@@ -321,7 +318,8 @@
     if(e.data.type==='antonietta-termin-fertig')frame.scrollIntoView({behavior:'smooth',block:'start'});
   });
   start.addEventListener('click',function(){open(true);});
-  if(art||location.hash==='#buchen')open(true);
+  // Buchung sofort zeigen (Angebot steht oben), ohne Zwischenschritt
+  open(!!(art||location.hash==='#buchen'));
 })();
 </script>
 </body>
