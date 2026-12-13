@@ -150,6 +150,7 @@
     <h1>Termin buchen</h1>
     <p class="booking-lead">Beratung kostenlos und am selben Tag. Wähl einfach unten Behandlung, Tag und Uhrzeit.</p>
 
+    <span id="buchen" style="display:block;scroll-margin-top:90px" aria-hidden="true"></span>
     <div class="booking-grid" id="bookingGrid">
       <div class="booking-card" id="booking">
         <div class="booking-choose" id="bookingChoose">
@@ -315,11 +316,13 @@
     if(e.origin!=='https://shop.antonietta-hairextensions.de'||!e.data)return;
     var f=frame.querySelector('iframe');if(!f)return;
     if(e.data.type==='antonietta-termin-hoehe')f.style.height=Math.max(400,e.data.height+8)+'px';
-    if(e.data.type==='antonietta-termin-fertig')frame.scrollIntoView({behavior:'smooth',block:'start'});
+    if(e.data.type==='antonietta-termin-fertig')(document.getElementById('buchen')||frame).scrollIntoView({behavior:'smooth',block:'start'});
   });
   start.addEventListener('click',function(){open(true);});
   // Buchung sofort zeigen (Angebot steht oben), ohne Zwischenschritt
-  open(!!(art||location.hash==='#buchen'));
+  open(false);
+  // Von „Jetzt buchen“ kommend: direkt zum Buchungsfenster springen
+  if(art||location.hash==='#buchen')setTimeout(function(){document.getElementById('buchen').scrollIntoView({block:'start'});},50);
 })();
 </script>
 </body>
