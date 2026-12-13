@@ -46,6 +46,11 @@ body {
 .reveal.delay-2 { transition-delay: 0.24s; }
 .reveal.delay-3 { transition-delay: 0.36s; }
 
+/* Notfall: Lädt script.js nicht (oder erst nach 2,5 s), wird trotzdem alles eingeblendet.
+   script.js setzt sofort „js-on“ an <html> und übernimmt dann wie gewohnt das Einblenden beim Scrollen. */
+html:not(.js-on) .reveal:not(.is-visible) { animation: reveal-fallback 0.6s ease 2.5s forwards; }
+@keyframes reveal-fallback { to { opacity: 1; transform: none; } }
+
 h1, h2, h3 {
   font-family: 'Georgia', 'Times New Roman', serif;
   font-weight: 400;
@@ -1372,6 +1377,10 @@ body.page-loaded {
   opacity: 1;
 }
 
+/* Notfall: Seite nach 2 s auch ohne script.js zeigen */
+body:not(.page-loaded) { animation: page-fallback 0.4s ease 2s forwards; }
+@keyframes page-fallback { to { opacity: 1; } }
+
 /* Baustellen-Banner */
 .construction-banner {
   position: fixed;
@@ -1651,15 +1660,25 @@ body.page-loaded {
 }
 
 @media (max-width: 600px) {
+  .cookie-consent {
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
   .cookie-consent-inner {
     flex-direction: column;
     align-items: stretch;
+    gap: 10px;
   }
   .cookie-consent-text {
     flex-basis: auto;
+    font-size: 12.5px;
+    line-height: 1.45;
   }
   .cookie-consent-buttons {
     justify-content: center;
+  }
+  .cookie-consent-buttons .btn {
+    flex: 1 1 0;
+    padding: 11px 12px;
   }
 }
 
@@ -2435,7 +2454,11 @@ body.page-loaded {
 .booking-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; max-width: 980px; margin: 0 auto; align-items: stretch; }
 .booking-grid .booking-card { max-width: none; margin: 0; text-align: left; background: #fff; border: 1px solid #e5e5e5; border-top: 3px solid var(--gold); padding: 34px 34px 28px; }
 .booking-grid.is-open { grid-template-columns: 1fr; }
-.booking-grid.is-open .booking-direct { display: none; }
+.booking-grid.is-open .booking-direct { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 22px 26px; }
+.booking-grid.is-open .booking-direct > .offer-popup-eyebrow { flex: 1 1 100%; margin: 0; }
+.booking-grid.is-open .booking-direct .booking-title { flex: 1 1 240px; margin: 0; }
+.booking-grid.is-open .booking-direct > p:not(.offer-popup-eyebrow), .booking-grid.is-open .booking-address { display: none; }
+.booking-grid.is-open .booking-direct .btn { width: auto; flex: 0 0 auto; }
 .booking-grid.is-open .booking-card { padding: 18px; }
 .booking-title { font-size: 26px; margin: 4px 0 18px; text-align: left; }
 .booking-title::after { display: none !important; }
@@ -2531,3 +2554,86 @@ body.page-loaded {
 }
 .offer-call { display: block; margin-top: 12px; color: rgba(255,255,255,.85); font-size: 14px; letter-spacing: .04em; }
 .offer-hero .offer-call:hover { color: var(--gold); }
+
+/* Menüpunkt „Termin buchen“ (alle Seiten): am Desktop als Rahmen-Knopf rechts, im Handy-Menü ganz oben */
+.nav a.nav-book { color: var(--gold); font-weight: 600; opacity: 1; }
+.site-header.scrolled .nav a.nav-book { color: var(--gold); }
+@media (min-width: 1241px) {
+  .nav a.nav-book { border: 1px solid var(--gold); padding: 8px 14px; transition: background .2s, color .2s; }
+  .nav a.nav-book:hover { background: var(--gold); color: #111; }
+}
+/* Mit dem zusätzlichen Menüpunkt das Desktop-Menü etwas kompakter, damit es nie ins Logo läuft */
+@media (min-width: 1241px) and (max-width: 1600px) {
+  .site-header .container.header-inner { padding: 0 20px; }
+  .nav a { margin-left: 13px; font-size: 12.5px; letter-spacing: .3px; }
+  .nav-sep { margin-left: 13px; }
+  .nav a.nav-book { margin-left: 16px; padding: 6px 10px; }
+}
+@media (min-width: 1241px) and (max-width: 1380px) {
+  .nav a { margin-left: 11px; font-size: 12px; letter-spacing: .2px; }
+  .nav-sep { margin-left: 11px; }
+  .nav a.nav-book { margin-left: 14px; padding: 6px 9px; }
+}
+@media (min-width: 1601px) {
+  .site-header .container.header-inner { max-width: 1520px; }
+  .nav a { margin-left: 22px; font-size: 13.5px; letter-spacing: .7px; }
+  .nav-sep { margin-left: 20px; }
+}
+@media (max-width: 1240px) {
+  .nav { display: flex; }
+  .nav a.nav-book { order: -1; }
+  .nav.active { max-height: 720px; }
+}
+
+/* Bewertungszeile (Termin, Preise) */
+.booking-trust { text-align: center; margin: 0 auto 26px; font-size: 14px; color: #555; letter-spacing: .02em; }
+.booking-trust span { color: var(--gold); letter-spacing: 2px; margin-right: 8px; }
+.booking-lead + .booking-trust { margin-top: -18px; }
+.pp-hero-cta { text-align: center; margin: 22px 0 12px; }
+.pp-hero-cta + .booking-trust { margin-bottom: 0; }
+
+/* Zweite Kontaktmöglichkeit unter einem Buchungs-Knopf (dunkle Bereiche) */
+.xmas-alt { margin-top: 14px; font-size: 14px; color: rgba(255,255,255,.82); }
+.xmas-alt a { color: #fff; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 3px; transition: color .2s; }
+.xmas-alt a:hover { color: var(--gold); }
+
+/* Weihnachts-Landingpage: Preise und Online-Buchung sofort sichtbar, auch am Handy ohne Scrollen */
+.offer-hero.xmas-hero { padding: 56px 24px 60px; }
+.xmas-hero .offer-badge { margin-bottom: 18px; }
+.xmas-hero h1 { margin-bottom: 12px; }
+.xmas-hero .offer-hero-sub { max-width: 560px; margin: 0 auto 24px; }
+.xmas-prices { display: flex; justify-content: center; gap: 14px; max-width: 520px; margin: 0 auto 24px; }
+.xmas-price { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 10px 14px; border: 1px solid rgba(184,151,90,.5); background: rgba(184,151,90,.08); }
+.xmas-price.is-main { border-color: var(--gold); background: rgba(184,151,90,.18); }
+.xmas-len { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: #d8d8d8; }
+.xmas-new { font-family: 'Georgia', serif; font-size: 46px; font-weight: 700; line-height: 1.05; color: var(--gold); }
+.xmas-meta { font-size: 13px; color: #c9c9c9; }
+.xmas-old { text-decoration: line-through; color: #8f8f8f; }
+.offer-hero .btn.xmas-book { font-size: 16px; padding: 17px 46px; min-width: 300px; }
+.xmas-trust { margin-top: 14px; font-size: 14px; color: #e8e2d6; letter-spacing: .02em; }
+.xmas-stars { color: var(--gold); letter-spacing: 2px; margin-right: 8px; }
+.xmas-hero .offer-note { margin-top: 8px; }
+.xmas-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 900px; margin: 0 auto; }
+.xmas-gallery figure { position: relative; margin: 0; overflow: hidden; background: #f3efe6; }
+.xmas-gallery img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; }
+.xmas-gallery figcaption { position: absolute; left: 10px; top: 10px; background: rgba(0,0,0,.6); color: #fff; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; padding: 5px 10px; }
+.xmas-results-cta { text-align: center; margin-top: 30px; }
+@media (max-width: 760px) {
+  .offer-hero.xmas-hero { padding: 24px 16px 40px; }
+  .xmas-hero .offer-badge { font-size: 11px; letter-spacing: 1.5px; padding: 6px 14px; margin-bottom: 12px; }
+  .xmas-hero h1 { font-size: 30px; margin-bottom: 8px; }
+  .xmas-hero .offer-hero-sub { font-size: 15px; line-height: 1.5; margin-bottom: 16px; }
+  .xmas-prices { gap: 10px; margin-bottom: 16px; }
+  .xmas-price { padding: 11px 6px 10px; }
+  .xmas-new { font-size: 36px; }
+  .xmas-meta { font-size: 12px; }
+  .offer-hero .btn.xmas-book { display: block; width: 100%; min-width: 0; padding: 16px 20px; }
+  .xmas-gallery { gap: 8px; }
+  .xmas-gallery figcaption { left: 6px; top: 6px; font-size: 10px; padding: 4px 7px; }
+  .xmas-badge-date, .xmas-save { display: none; }
+  .xmas-hero .offer-hero-sub { max-width: 340px; }
+}
+@media (max-width: 600px) {
+  .booking-grid.is-open .booking-direct { padding: 20px; }
+  .booking-grid.is-open .booking-direct .btn { flex: 1 1 100%; }
+}

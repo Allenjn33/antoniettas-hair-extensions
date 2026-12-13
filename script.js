@@ -2,6 +2,8 @@ const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 
 document.body.classList.add('page-loaded');
+// Ab jetzt steuert dieses Skript das Einblenden (.reveal). Ohne Skript blendet style.css nach 2,5 s alles ein.
+document.documentElement.classList.add('js-on');
 
 // ==========================================================================
 // Google Analytics + Cookie-Consent
@@ -30,19 +32,36 @@ function loadGoogleAnalytics() {
   gtag('config', GOOGLE_ADS_ID);
 }
 
-// Google Ads Conversion: zählt Klicks auf Anrufen, WhatsApp und E-Mail sowie den Start der Online-Buchung.
-// window.gtag gibt es nur nach "Akzeptieren", ohne Einwilligung wird also nichts gesendet.
+// Google Ads Conversions. window.gtag gibt es nur nach "Akzeptieren", ohne Einwilligung wird also nichts gesendet.
 // Aktion "Kontakt" in Google Ads: Klicks auf Anrufen, WhatsApp und E-Mail
 const GOOGLE_ADS_CONVERSION = `${GOOGLE_ADS_ID}/cdbwCJOuoJUdELmLntdE`;
-// Aktion "Termin vereinbaren" in Google Ads: Start der Online-Buchung
+// Aktion "Termin vereinbaren" in Google Ads: nur eine abgeschlossene Online-Buchung (Meldung aus dem Buchungsfenster),
+// nicht mehr Klicks auf „Termin buchen“-Links, sonst würde jeder Seitenaufruf der Buchung als Termin zählen.
 const GOOGLE_ADS_CONVERSION_TERMIN = `${GOOGLE_ADS_ID}/RglCCJCuoJUdELmLntdE`;
 function trackingOn() { return window.gtag && localStorage.getItem('cookieConsent') === 'accepted'; }
 document.addEventListener('click', (e) => {
-  const link = e.target.closest && e.target.closest('a[href^="tel:"], a[href*="wa.me/"], a[href^="mailto:"], #bookingStart, a[href*="behandlung="]');
+  const link = e.target.closest && e.target.closest('a[href^="tel:"], a[href*="wa.me/"], a[href^="mailto:"]');
   if (!link || !trackingOn()) return;
-  const art = (link.id === 'bookingStart' || link.href.includes('behandlung=')) ? 'termin_start' : (link.href.startsWith('tel:') ? 'anruf' : (link.href.includes('wa.me/') ? 'whatsapp' : 'email'));
+  const art = link.href.startsWith('tel:') ? 'anruf' : (link.href.includes('wa.me/') ? 'whatsapp' : 'email');
   window.gtag('event', 'kontakt_klick', { kontakt_art: art }); // erscheint in Google Analytics
-  window.gtag('event', 'conversion', { send_to: art === 'termin_start' ? GOOGLE_ADS_CONVERSION_TERMIN : GOOGLE_ADS_CONVERSION });
+  window.gtag('event', 'conversion', { send_to: GOOGLE_ADS_CONVERSION });
+});
+
+// Abgeschlossene Buchung: Das Buchungsfenster (Shop) meldet sie per postMessage. Gezählt wird nur mit Einwilligung,
+// pro Buchungs-ID einmal (transaction_id verhindert zusätzlich Doppelzählung in Google Ads).
+const BOOKING_ORIGINS = ['https://shop.antonietta-hairextensions.de'];
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) BOOKING_ORIGINS.push('http://localhost:3000');
+window.addEventListener('message', (e) => {
+  if (!BOOKING_ORIGINS.includes(e.origin) || !e.data || e.data.type !== 'antonietta-termin-gebucht') return;
+  const id = String(e.data.id || '').replace(/[^\w-]/g, '').slice(0, 64);
+  if (!id || !trackingOn()) return;
+  try {
+    if (sessionStorage.getItem('terminGezaehlt:' + id)) return;
+    sessionStorage.setItem('terminGezaehlt:' + id, '1');
+  } catch (err) { /* ohne sessionStorage trotzdem zählen, Google Ads entdoppelt über transaction_id */ }
+  const behandlung = String(e.data.service || '').replace(/[^\w-]/g, '').slice(0, 40);
+  window.gtag('event', 'termin_gebucht', { behandlung, transaction_id: id }); // Google Analytics
+  window.gtag('event', 'conversion', { send_to: GOOGLE_ADS_CONVERSION_TERMIN, transaction_id: id });
 });
 
 function loadMap() {
@@ -88,7 +107,8 @@ const OFFER_POPUP_INTERVAL_DAYS = 14;
 
 function maybeShowOfferPopup(persist) {
   if (!offerPopup) return;
-  if (location.pathname.indexOf("/termin") === 0) return; // auf der Buchungsseite nicht stören
+  // Nur auf der Startseite: Landingpages (Weihnachten, Orte, Preise, Buchung) sollen nicht unterbrochen werden
+  if (!/^\/(index\.html)?$/.test(location.pathname)) return;
   if (persist) {
     const lastShown = localStorage.getItem('offerPopupShown');
     const daysSince = lastShown ? (Date.now() - Number(lastShown)) / 86400000 : Infinity;
@@ -204,15 +224,20 @@ if (constructionBanner) {
 
 // Scroll-reveal animations
 const revealEls = document.querySelectorAll('.reveal');
-const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('is-visible');
-      revealObserver.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.15 });
-revealEls.forEach(el => revealObserver.observe(el));
+// Kam dieses Skript sehr spät (style.css hat dann schon alles eingeblendet), sofort alles zeigen statt neu auszublenden
+if (performance.now() > 2400 || !('IntersectionObserver' in window)) {
+  revealEls.forEach(el => el.classList.add('is-visible'));
+} else {
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => revealObserver.observe(el));
+}
 
 // Header shrink + scroll progress bar
 const header = document.getElementById('siteHeader');

@@ -15,7 +15,7 @@
 <meta property="og:locale" content="de_DE">
 <link rel="icon" type="image/png" href="../images/favicon.png">
 <link rel="apple-touch-icon" href="../images/favicon.png">
-<link rel="stylesheet" href="../style.css?v=70">
+<link rel="stylesheet" href="../style.css?v=72">
 <noscript><style>body{opacity:1}</style></noscript>
 <script type="application/ld+json">
 {
@@ -128,6 +128,7 @@
       <a href="../kurs/">Kurs</a>
       <a href="https://shop.antonietta-hairextensions.de/gutschein" class="nav-gift">Gutschein</a>
       <a href="https://shop.antonietta-hairextensions.de" class="nav-shop">Shop</a>
+      <a href="../termin/#buchen" class="nav-book">Termin buchen</a>
     </nav>
     <button class="menu-toggle" id="menuToggle" aria-label="Menü öffnen" aria-expanded="false">
       <span></span>
@@ -149,6 +150,7 @@
     <p class="offer-popup-eyebrow booking-eyebrow">Studio in Saulheim · oder bei dir zu Hause</p>
     <h1>Termin buchen</h1>
     <p class="booking-lead">Beratung kostenlos und am selben Tag. Wähl einfach unten Behandlung, Tag und Uhrzeit.</p>
+    <p class="booking-trust"><span aria-hidden="true">★★★★★</span>5,0 bei Google · 6 Bewertungen</p>
 
     <span id="buchen" style="display:block;scroll-margin-top:90px" aria-hidden="true"></span>
     <div class="booking-grid" id="bookingGrid">
@@ -220,6 +222,7 @@
           </a>
         </div>
         <nav class="footer-nav">
+          <a href="../termin/#buchen">Termin buchen</a>
           <a href="../mobiler-service/">Mobiler Service</a>
           <a href="../kurs/">Extensions-Kurs</a>
           <a href="https://shop.antonietta-hairextensions.de/gutschein">Gutschein</a>
@@ -296,10 +299,12 @@
   </div>
 </div>
 
-<script src="../script.js?v=36"></script>
+<script src="../script.js?v=37"></script>
 <script>
 (function(){
-  var base='https://shop.antonietta-hairextensions.de/termin/einbetten';
+  // Lokal (python -m http.server 4180) gegen den lokalen Shop testen, online immer der echte Shop
+  var shop=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:3000':'https://shop.antonietta-hairextensions.de';
+  var base=shop+'/termin/einbetten';
   var frame=document.getElementById('bookingFrame'),choose=document.getElementById('bookingChoose'),start=document.getElementById('bookingStart'),grid=document.getElementById('bookingGrid');
   if(!frame||!choose||!start)return;
   var art=new URLSearchParams(location.search).get('behandlung');
@@ -313,7 +318,7 @@
     if(scroll)frame.scrollIntoView({behavior:'smooth',block:'start'});
   }
   window.addEventListener('message',function(e){
-    if(e.origin!=='https://shop.antonietta-hairextensions.de'||!e.data)return;
+    if(e.origin!==shop||!e.data)return;
     var f=frame.querySelector('iframe');if(!f)return;
     if(e.data.type==='antonietta-termin-hoehe')f.style.height=Math.max(400,e.data.height+8)+'px';
     if(e.data.type==='antonietta-termin-fertig')(document.getElementById('buchen')||frame).scrollIntoView({behavior:'smooth',block:'start'});
