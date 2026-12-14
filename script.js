@@ -477,7 +477,8 @@ window.antoniettaTour = (function () {
   const tagKurz = (d) => datum(d, { weekday: 'short', day: 'numeric', month: 'numeric' });
   const euro = (n) => Number(n).toLocaleString('de-DE') + ' €';
   const plaetze = (t) => (t.ausgebucht ? 'Alle Plätze vergeben' : t.frei === t.max ? 'Nur ' + t.max + ' Plätze!' : t.frei === 1 ? 'Nur noch 1 Platz frei!' : 'Nur noch ' + t.frei + ' Plätze frei!');
-  const dots = (t) => Array.from({ length: t.max }, (_, i) => '<i' + (i < t.max - t.frei ? ' class="weg"' : '') + '></i>').join('');
+  // Punkte nur, wenn schon jemand gebucht hat: nie „4 von 4 frei“ zeigen, sonst sieht es leer aus
+  const dots = (t) => (t.frei >= t.max ? '' : Array.from({ length: t.max }, (_, i) => '<i' + (i < t.max - t.frei ? ' class="weg"' : '') + '></i>').join(''));
   const link = (t) => '/tour/?stadt=' + encodeURIComponent(slug(t.stadt));
   const laden = (stadt) => fetch(SHOP + '/api/termine/tour' + (stadt ? '?stadt=' + encodeURIComponent(stadt) : ''), { credentials: 'omit' })
     .then((r) => r.json()).catch(() => null);
@@ -485,7 +486,7 @@ window.antoniettaTour = (function () {
 
   const teaser = document.querySelectorAll('[data-tour-teaser]');
   // Keine Karte auf der Tour-Seite, beim Buchen und auf den Rechtsseiten
-  const ohneKarte = /^\/(tour|tour-[^/]*|termin|datenschutz|impressum)(\/|$)/.test(location.pathname);
+  const ohneKarte = /^\/(tour|tour-[^/]*|termin|terminbedingungen|datenschutz|impressum)(\/|$)/.test(location.pathname);
   if (ohneKarte && !teaser.length) return hilfen;
 
   laden().then((d) => {
@@ -500,7 +501,7 @@ window.antoniettaTour = (function () {
         + '<span class="tt-title">Hair Extensions <em>bei dir zu Hause</em></span>'
         + (t.motto ? '<span class="tt-motto">' + esc(t.motto) + '</span>' : '')
         + '<span class="tt-sub">' + esc(tagLang(t.tag)) + ' · ' + esc(t.gebiet) + '</span>'
-        + '<span class="tt-plaetze"><span class="tt-dots" aria-hidden="true">' + dots(t) + '</span><b>' + esc(plaetze(t)) + '</b></span>'
+        + '<span class="tt-plaetze">' + (dots(t) ? '<span class="tt-dots" aria-hidden="true">' + dots(t) + '</span>' : '') + '<b>' + esc(plaetze(t)) + '</b></span>'
         + '<span class="tt-preise">120 Strähnen Bonding Extensions aus Echthaar · 65 cm ' + euro(p65) + ' · 50 cm ' + euro(p50) + ' · Beratung inklusive</span>'
         + '<span class="btn">' + (t.ausgebucht ? 'Auf die Warteliste' : 'Jetzt Platz sichern') + '</span>'
         + '</a></div>';

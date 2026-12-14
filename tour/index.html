@@ -158,7 +158,7 @@
       </details>
       <details class="faq-item reveal">
         <summary>Kann ich wieder absagen?</summary>
-        <p>Bis zur Anzahlung jederzeit und kostenlos, mit einem Klick über den Link in deiner E-Mail. Nach der Anzahlung ist der Termin fest für dich reserviert, eine kostenlose Absage ist dann nicht mehr möglich. Schreib Antonietta in dem Fall bitte per WhatsApp.</p>
+        <p id="faqAbsage">Bis zur Anzahlung jederzeit und kostenlos, mit einem Klick über den Link in deiner E-Mail. Nach der Anzahlung kannst du bis 7 Tage vor dem Tour-Tag kostenlos absagen und bekommst die Anzahlung zurück. Danach behält Antonietta die Anzahlung, weil sie den Platz so kurzfristig kaum noch vergeben kann. Dein gesetzliches Widerrufsrecht bleibt davon unberührt. Alles Weitere steht in den <a href="../terminbedingungen/">Terminbedingungen</a>.</p>
       </details>
       <details class="faq-item reveal">
         <summary>Wie lange dauert es?</summary>
@@ -218,6 +218,8 @@
           <a href="https://shop.antonietta-hairextensions.de/gutschein">Gutschein</a>
           <a href="../impressum/">Impressum</a>
           <a href="../datenschutz/">Datenschutz</a>
+          <a href="../terminbedingungen/">Terminbedingungen</a>
+          <a href="https://shop.antonietta-hairextensions.de/vertrag-widerrufen?art=termin">Vertrag widerrufen</a>
           <a href="#" class="cookie-settings-link">Cookie-Einstellungen</a>
         </nav>
       </div>
@@ -252,7 +254,7 @@
 </div>
 
 <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
-<script src="../script.js?v=38"></script>
+<script src="../script.js?v=39"></script>
 <script>
 // Tour-Seite: Daten live vom Shop (Stadt, Tag, freie Plätze, Preise), darunter das Buchungsfenster mit vorgewählter Tour
 (function(){
@@ -273,7 +275,7 @@
     var motto=$('tourMotto');motto.textContent=t.motto||'';motto.hidden=!t.motto;
     setze('tourKicker','Antonietta on Tour · '+t.stadt);
     setze('tourPlaetze',t.ausgebucht?'Alle Plätze vergeben':T.plaetze(t));
-    $('tourDots').innerHTML=T.dots(t);
+    $('tourDots').innerHTML=T.dots(t);$('tourDots').style.display=T.dots(t)?'':'none';
     setze('tourDatum',T.tagLang(t.tag)+' · '+t.gebiet);
     setze('tourP50',T.euro(t.preise['50']));
     setze('tourP65',T.euro(t.preise['65']));
@@ -287,6 +289,7 @@
     setze('faqDauer','Rund '+dauerText.replace('ca. ','')+' Wenn vorher alte Extensions entfernt werden, mindestens '+extra+' Minuten länger.');
     setze('faqAblauf','Du buchst unverbindlich deine Wunschzeit. Antonietta sagt dir persönlich per E-Mail zu. '+(t.anzahlung>0?'Danach sicherst du deinen Platz mit '+T.euro(t.anzahlung)+' Anzahlung über einen sicheren Zahlungslink, sie wird mit dem Preis verrechnet.':'Danach ist dein Platz fest.'));
     setze('tourCtaTitel',t.ausgebucht?'Alle Plätze sind vergeben':'Nur '+t.max+' Plätze in '+t.stadt);
+    if(t.anzahlung>0&&t.absageBis){var fa=$('faqAbsage');if(fa)fa.innerHTML='Bis zur Anzahlung jederzeit und kostenlos, mit einem Klick über den Link in deiner E-Mail. Nach der Anzahlung kannst du bis '+T.esc(T.tagLang(t.absageBis))+', 23:59 Uhr, kostenlos absagen und bekommst die Anzahlung zurück. Danach behält Antonietta die '+T.esc(T.euro(t.anzahlung))+' Anzahlung, weil sie den Platz so kurzfristig kaum noch vergeben kann. Dein gesetzliches Widerrufsrecht bleibt davon unberührt. Alles Weitere steht in den <a href="../terminbedingungen/">Terminbedingungen</a>.';}
     document.querySelectorAll('[data-tour-an]').forEach(function(el){el.hidden=false;});
     $('tourKeine').hidden=true;
     if(!geladen){
