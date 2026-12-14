@@ -15,7 +15,7 @@
 <meta property="og:locale" content="de_DE">
 <link rel="icon" type="image/png" href="../images/favicon.png">
 <link rel="apple-touch-icon" href="../images/favicon.png">
-<link rel="stylesheet" href="../style.css?v=72">
+<link rel="stylesheet" href="../style.css?v=73">
 <noscript><style>body{opacity:1}</style></noscript>
 <script type="application/ld+json">
 {
@@ -299,7 +299,7 @@
   </div>
 </div>
 
-<script src="../script.js?v=37"></script>
+<script src="../script.js?v=38"></script>
 <script>
 (function(){
   // Lokal (python -m http.server 4180) gegen den lokalen Shop testen, online immer der echte Shop
@@ -307,10 +307,10 @@
   var base=shop+'/termin/einbetten';
   var frame=document.getElementById('bookingFrame'),choose=document.getElementById('bookingChoose'),start=document.getElementById('bookingStart'),grid=document.getElementById('bookingGrid');
   if(!frame||!choose||!start)return;
-  var art=new URLSearchParams(location.search).get('behandlung');
+  var q=new URLSearchParams(location.search),art=q.get('behandlung'),tour=q.get('tour');
   function open(scroll){
     var f=document.createElement('iframe');
-    f.src=base+(art?'?behandlung='+encodeURIComponent(art):'');
+    f.src=base+(tour?'?tour='+encodeURIComponent(tour):art?'?behandlung='+encodeURIComponent(art):'');
     f.title='Termin buchen';f.loading='eager';f.style.height='900px';
     frame.innerHTML='';
     frame.appendChild(f);
@@ -327,7 +327,7 @@
   // Buchung sofort zeigen (Angebot steht oben), ohne Zwischenschritt
   open(false);
   // Von „Jetzt buchen“ kommend: direkt zum Buchungsfenster springen
-  if(art||location.hash==='#buchen')setTimeout(function(){document.getElementById('buchen').scrollIntoView({block:'start'});},50);
+  if(art||tour||location.hash==='#buchen')setTimeout(function(){document.getElementById('buchen').scrollIntoView({block:'start'});},50);
 })();
 </script>
 </body>

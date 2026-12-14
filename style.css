@@ -2637,3 +2637,90 @@ body:not(.page-loaded) { animation: page-fallback 0.4s ease 2s forwards; }
   .booking-grid.is-open .booking-direct { padding: 20px; }
   .booking-grid.is-open .booking-direct .btn { flex: 1 1 100%; }
 }
+
+/* ===== Antonietta on Tour (Tour-Seite, Hinweis-Karte auf allen Seiten, Teaser) ===== */
+@keyframes tour-puls { 0% { box-shadow: 0 0 0 0 rgba(224,79,63,.6); } 70% { box-shadow: 0 0 0 9px rgba(224,79,63,0); } 100% { box-shadow: 0 0 0 0 rgba(224,79,63,0); } }
+.tour-punkt { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #e04f3f; animation: tour-puls 1.8s infinite; flex: none; }
+.tour-hero { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 85% 0%, #3a2c14 0%, #0a0a0a 58%); color: var(--white); padding: 54px 0 64px; text-align: center; }
+.tour-hero .container { position: relative; max-width: 860px; }
+.tour-kicker { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 18px; padding: 7px 16px; border: 1px solid rgba(184,151,90,.5); border-radius: 999px; color: var(--gold); font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+.tour-hero h1 { font-family: 'Georgia', serif; font-weight: normal; font-size: clamp(34px, 6vw, 60px); line-height: 1.08; color: var(--white); margin: 0 0 16px; }
+.tour-hero h1 em { color: var(--gold); }
+.tour-motto { display: flex; align-items: center; justify-content: center; gap: 14px; margin: -4px 0 18px; color: #e6cd95; font-size: 14px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+.tour-motto::before, .tour-motto::after { content: ""; width: 34px; height: 1px; background: var(--gold); opacity: .7; }
+.tour-motto[hidden] { display: none; }
+.tour-sub { max-width: 640px; margin: 0 auto 28px; color: rgba(255,255,255,.82); font-size: 17px; line-height: 1.6; }
+.tour-box { display: inline-flex; flex-direction: column; align-items: center; gap: 10px; margin: 0 auto 26px; padding: 18px 28px; border: 1px solid rgba(255,255,255,.14); border-radius: 18px; background: rgba(255,255,255,.04); }
+.tour-big { font-family: 'Georgia', serif; font-size: clamp(26px, 4.4vw, 40px); line-height: 1.15; color: var(--white); margin: 0; }
+.tour-dots { display: flex; gap: 8px; justify-content: center; }
+.tour-dots i { width: 34px; height: 8px; border-radius: 999px; background: var(--gold); }
+.tour-dots i.weg { background: rgba(255,255,255,.2); }
+.tour-datum { margin: 0; color: rgba(255,255,255,.78); font-size: 14px; }
+.tour-prices { display: flex; justify-content: center; gap: 12px; margin: 0 0 28px; flex-wrap: wrap; }
+.tour-price { min-width: 150px; padding: 14px 18px; border: 1px solid rgba(184,151,90,.4); border-radius: 14px; }
+.tour-price.is-main { border: 2px solid var(--gold); background: rgba(184,151,90,.12); }
+.tour-price span { display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.72); }
+.tour-price strong { display: block; font-family: 'Georgia', serif; font-weight: normal; font-size: 32px; color: var(--white); margin: 4px 0 2px; }
+.tour-price small { color: rgba(255,255,255,.62); font-size: 12px; }
+.tour-hero .btn { background: var(--gold); border-color: var(--gold); color: var(--black); font-weight: 700; padding: 17px 38px; }
+.tour-hero .btn:hover { background: var(--white); border-color: var(--white); color: var(--black); }
+.tour-note { max-width: 580px; margin: 18px auto 0; color: rgba(255,255,255,.72); font-size: 14px; line-height: 1.6; }
+.tour-trust { margin: 12px 0 0; color: rgba(255,255,255,.75); font-size: 13px; }
+.tour-trust span { color: var(--gold); letter-spacing: 2px; margin-right: 6px; }
+.tour-inkl { list-style: none; max-width: 700px; margin: 0 auto; padding: 0; display: grid; gap: 12px; }
+.tour-inkl li { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; background: var(--white); border: 1px solid #ece6da; font-size: 16px; line-height: 1.5; }
+.tour-inkl li::before { content: "✓"; flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: var(--white); font-size: 14px; font-weight: 700; }
+.tour-inkl li.opt::before { content: "+"; background: var(--white); color: var(--gold); border: 1px solid var(--gold); }
+.tour-inkl small { display: block; color: #6b6356; font-size: 14px; }
+.tour-keine { max-width: 620px; margin: 0 auto; text-align: center; }
+.tour-keine p { margin-bottom: 18px; color: rgba(255,255,255,.82); line-height: 1.6; }
+.tour-keine .btn + .btn { margin-left: 8px; }
+[data-tour-an][hidden] { display: none !important; }
+.tour-booking .booking-frame { max-width: 760px; margin: 0 auto; }
+.tour-booking .booking-lead { text-align: center; max-width: 620px; margin: 0 auto 24px; color: #555; }
+
+/* Teaser (Startseite, Mobiler Service) */
+.tour-teaser { padding: 36px 0 4px; }
+.tour-teaser[hidden] { display: none !important; }
+.tt { position: relative; display: grid; gap: 8px; padding: 28px 30px; border-radius: 20px; background: radial-gradient(120% 130% at 100% 0%, #3a2c14 0%, #0a0a0a 62%); color: var(--white); text-decoration: none; box-shadow: 0 16px 40px rgba(0,0,0,.18); transition: transform .25s ease, box-shadow .25s ease; }
+.tt:hover { transform: translateY(-2px); box-shadow: 0 22px 48px rgba(0,0,0,.24); }
+.tt-kicker { display: flex; align-items: center; gap: 10px; color: var(--gold); font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+.tt-title { font-family: 'Georgia', serif; font-size: clamp(26px, 4vw, 40px); line-height: 1.15; }
+.tt-title em { color: var(--gold); }
+.tt-sub { color: rgba(255,255,255,.78); font-size: 15px; }
+.tt-motto { justify-self: start; display: inline-flex; align-items: center; gap: 8px; margin: 2px 0 4px; padding: 6px 14px; border: 1px solid rgba(184,151,90,.55); border-radius: 999px; background: rgba(184,151,90,.12); color: #e6cd95; font-size: 13px; font-weight: 700; letter-spacing: .06em; }
+.tt-motto::before { content: "\2726"; font-size: 11px; color: var(--gold); }
+.tt-plaetze { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+.tt-plaetze b { color: #ff8a7a; font-size: 16px; }
+.tt-dots { display: inline-flex; gap: 6px; }
+.tt-dots i { width: 26px; height: 7px; border-radius: 999px; background: var(--gold); }
+.tt-dots i.weg { background: rgba(255,255,255,.22); }
+.tt-preise { color: rgba(255,255,255,.86); font-size: 14px; }
+.tt .btn { justify-self: start; margin-top: 10px; background: var(--gold); border-color: var(--gold); color: var(--black); font-weight: 700; }
+.tt:hover .btn { background: var(--white); border-color: var(--white); }
+
+/* Kleine Karte unten auf allen Seiten */
+.tour-karte { position: fixed; right: 24px; bottom: 86px; z-index: 95; width: 330px; background: var(--black); color: var(--white); border: 1px solid rgba(184,151,90,.55); border-radius: 16px; box-shadow: 0 18px 40px rgba(0,0,0,.32); opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity .35s ease, transform .35s ease; }
+.tour-karte.show { opacity: 1; transform: none; pointer-events: auto; }
+.tk-link { display: flex; flex-direction: column; gap: 4px; padding: 14px 42px 15px 16px; color: var(--white); text-decoration: none; }
+.tk-kicker { display: flex; align-items: center; gap: 8px; color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.tk-link strong { font-family: 'Georgia', serif; font-weight: normal; font-size: 19px; line-height: 1.25; }
+.tk-motto { font-family: 'Georgia', serif; font-style: italic; font-size: 15px; color: #e6cd95; }
+.tk-info { font-size: 13px; color: rgba(255,255,255,.82); }
+.tk-info b { color: #ff8a7a; }
+.tk-go { margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--gold); }
+.tk-link:hover .tk-go { text-decoration: underline; }
+.tk-zu { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; background: none; color: rgba(255,255,255,.7); font-size: 24px; line-height: 1; cursor: pointer; }
+.tk-zu:hover { color: var(--white); }
+@media (max-width: 640px) {
+  .tour-karte { left: 82px; right: 12px; width: auto; bottom: 84px; }
+  .tour-karte-an .quick-contact-hint { display: none; }
+  .tt { padding: 24px 20px; }
+  .tour-hero { padding: 40px 0 50px; }
+  .tour-keine .btn + .btn { margin: 10px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-punkt { animation: none; }
+  .tour-karte { transition: none; }
+  .tt, .tt:hover { transition: none; transform: none; }
+}

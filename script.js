@@ -461,3 +461,99 @@ document.querySelectorAll('[data-compare]').forEach((box) => {
   }, { threshold: 0.6 });
   io.observe(box);
 });
+
+
+// ==========================================================================
+// Antonietta on Tour: kleine Karte unten auf allen Seiten und Teaser-Bereiche ([data-tour-teaser]).
+// Stadt, Tag, freie Plätze und Preise kommen live vom Shop-Server (ohne Cookies). Ohne buchbare Tour erscheint nichts.
+// Die Tour-Seite selbst (/tour/) hat ihr eigenes Skript und nutzt die Hilfen unter window.antoniettaTour.
+// ==========================================================================
+window.antoniettaTour = (function () {
+  const SHOP = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:3000' : 'https://shop.antonietta-hairextensions.de';
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const slug = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const datum = (d, o) => new Date(d + 'T12:00:00Z').toLocaleDateString('de-DE', Object.assign({ timeZone: 'UTC' }, o));
+  const tagLang = (d) => datum(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const tagKurz = (d) => datum(d, { weekday: 'short', day: 'numeric', month: 'numeric' });
+  const euro = (n) => Number(n).toLocaleString('de-DE') + ' €';
+  const plaetze = (t) => (t.ausgebucht ? 'Alle Plätze vergeben' : t.frei === t.max ? 'Nur ' + t.max + ' Plätze!' : t.frei === 1 ? 'Nur noch 1 Platz frei!' : 'Nur noch ' + t.frei + ' Plätze frei!');
+  const dots = (t) => Array.from({ length: t.max }, (_, i) => '<i' + (i < t.max - t.frei ? ' class="weg"' : '') + '></i>').join('');
+  const link = (t) => '/tour/?stadt=' + encodeURIComponent(slug(t.stadt));
+  const laden = (stadt) => fetch(SHOP + '/api/termine/tour' + (stadt ? '?stadt=' + encodeURIComponent(stadt) : ''), { credentials: 'omit' })
+    .then((r) => r.json()).catch(() => null);
+  const hilfen = { SHOP, esc, slug, tagLang, tagKurz, euro, plaetze, dots, link, laden };
+
+  const teaser = document.querySelectorAll('[data-tour-teaser]');
+  // Keine Karte auf der Tour-Seite, beim Buchen und auf den Rechtsseiten
+  const ohneKarte = /^\/(tour|tour-[^/]*|termin|datenschutz|impressum)(\/|$)/.test(location.pathname);
+  if (ohneKarte && !teaser.length) return hilfen;
+
+  laden().then((d) => {
+    const liste = (d && Array.isArray(d.touren) ? d.touren : []).filter((t) => t && t.buchbar);
+    if (!liste.length) return;
+    const t = liste.find((x) => !x.ausgebucht) || liste[0];
+    const p65 = t.preise && t.preise['65'], p50 = t.preise && t.preise['50'];
+
+    teaser.forEach((box) => {
+      box.innerHTML = '<div class="container"><a class="tt" href="' + link(t) + '">'
+        + '<span class="tt-kicker"><i class="tour-punkt" aria-hidden="true"></i>Antonietta on Tour · ' + esc(t.stadt) + '</span>'
+        + '<span class="tt-title">Hair Extensions <em>bei dir zu Hause</em></span>'
+        + (t.motto ? '<span class="tt-motto">' + esc(t.motto) + '</span>' : '')
+        + '<span class="tt-sub">' + esc(tagLang(t.tag)) + ' · ' + esc(t.gebiet) + '</span>'
+        + '<span class="tt-plaetze"><span class="tt-dots" aria-hidden="true">' + dots(t) + '</span><b>' + esc(plaetze(t)) + '</b></span>'
+        + '<span class="tt-preise">120 Strähnen Bonding Extensions aus Echthaar · 65 cm ' + euro(p65) + ' · 50 cm ' + euro(p50) + ' · Beratung inklusive</span>'
+        + '<span class="btn">' + (t.ausgebucht ? 'Auf die Warteliste' : 'Jetzt Platz sichern') + '</span>'
+        + '</a></div>';
+      box.hidden = false;
+    });
+    if (ohneKarte) return;
+
+    // Karte: Mit Cookie-Zustimmung merken wir uns das Schließen zwei Tage lang (lokaler Speicher).
+    // Ohne Zustimmung speichern wir nichts und zeigen die Karte nur auf der ersten Seite des Besuchs (Einstieg von außen).
+    const zuKey = 'tourKarteZu:' + t.id;
+    let zustimmung = false;
+    try { zustimmung = localStorage.getItem('cookieConsent') === 'accepted'; } catch (e) { /* ohne Speicher wie ohne Zustimmung */ }
+    if (zustimmung) {
+      try { const z = Number(localStorage.getItem(zuKey)); if (z && Date.now() - z < 2 * 864e5) return; } catch (e) { /* dann einfach zeigen */ }
+    } else {
+      let intern = false;
+      try { intern = !!document.referrer && new URL(document.referrer).host === location.host; } catch (e) { /* unbekannt: zeigen */ }
+      if (intern) return;
+    }
+    const el = document.createElement('aside');
+    el.className = 'tour-karte';
+    el.setAttribute('aria-label', 'Antonietta on Tour');
+    el.innerHTML = '<a class="tk-link" href="' + link(t) + '">'
+      + '<span class="tk-kicker"><i class="tour-punkt" aria-hidden="true"></i>Antonietta on Tour · ' + esc(t.stadt) + '</span>'
+      + '<strong>Wir kommen zu dir nach Hause</strong>'
+      + (t.motto ? '<span class="tk-motto">' + esc(t.motto) + '</span>' : '')
+      + '<span class="tk-info">' + esc(tagKurz(t.tag)) + ' · <b>' + esc(plaetze(t)) + '</b></span>'
+      + '<span class="tk-go">Jetzt ansehen <span aria-hidden="true">&rarr;</span></span></a>'
+      + '<button type="button" class="tk-zu" aria-label="Hinweis schließen">&times;</button>';
+    el.querySelector('.tk-zu').addEventListener('click', () => {
+      el.classList.remove('show');
+      document.body.classList.remove('tour-karte-an');
+      if (zustimmung) try { localStorage.setItem(zuKey, String(Date.now())); } catch (e) { /* egal */ }
+      setTimeout(() => el.remove(), 400);
+    });
+    document.body.appendChild(el);
+    // Ein Teaser ist gerade zu sehen: Karte ausblenden, sonst steht das Gleiche doppelt da
+    let teaserSichtbar = false;
+    if (teaser.length && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => {
+        teaserSichtbar = es.some((x) => x.isIntersecting);
+        if (el.dataset.bereit) el.classList.toggle('show', !teaserSichtbar);
+      });
+      teaser.forEach((b) => io.observe(b));
+    }
+    // Nicht gleich beim Laden und erst, wenn Cookie-Banner und Angebots-Popup weg sind
+    const zeigen = () => {
+      if (document.querySelector('.cookie-consent.show, #offerPopup.show')) { setTimeout(zeigen, 1500); return; }
+      el.dataset.bereit = '1';
+      document.body.classList.add('tour-karte-an');
+      if (!teaserSichtbar) el.classList.add('show');
+    };
+    setTimeout(zeigen, 3500);
+  });
+  return hilfen;
+})();
