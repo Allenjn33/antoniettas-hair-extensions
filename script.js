@@ -6,30 +6,168 @@ document.body.classList.add('page-loaded');
 document.documentElement.classList.add('js-on');
 
 // ==========================================================================
-// Google Analytics + Cookie-Consent
-// WICHTIG: Ersetze GA_MEASUREMENT_ID unten mit deiner echten GA4 Measurement-ID
-// (Format "G-XXXXXXXXXX"), zu finden unter analytics.google.com in deiner Property.
-// Analytics wird NUR geladen, wenn der Besucher im Cookie-Banner "Akzeptieren" klickt.
+// Leute aus der Werbung: Google hängt an jeden Anzeigenklick eine Kennung an die Adresse (gclid, gbraid, wbraid oder gad_source).
+// Wir schauen nur, OB so eine Kennung da ist. Wir speichern sie nicht, geben sie nicht weiter und schicken sie ohne Einwilligung nirgendwohin.
+// Beim Wechsel auf eine andere eigene Seite wandert nur „von=anzeige“ in der Adresse mit.
+// Für diese Besucherinnen gibt es unten am Handy die Leiste „Anrufen, WhatsApp, Termin“ und weniger Ablenkung
+// (kein Gutschein-Balken, kein Angebots-Fenster, keine Tour-Karte). Alle anderen sehen die Website wie immer.
+// ==========================================================================
+const LOKAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname); // Vorschau auf dem eigenen Rechner
+const SHOP_ADRESSE = LOKAL ? 'http://localhost:3000' : 'https://shop.antonietta-hairextensions.de';
+const adresse = new URLSearchParams(location.search);
+const anzeigenklick = ['gclid', 'gbraid', 'wbraid', 'gad_source', 'gad_campaignid'].some((k) => adresse.has(k));
+const ausAnzeige = anzeigenklick || adresse.get('von') === 'anzeige';
+// Wer im Browser „Nicht verfolgen“ oder „Global Privacy Control“ eingestellt hat, wird nirgends mitgezählt
+const nichtZaehlen = navigator.doNotTrack === '1' || window.doNotTrack === '1' || !!navigator.globalPrivacyControl;
+window.ausAnzeige = ausAnzeige && !nichtZaehlen; // für das Buchungsfenster (werbung.js und /termin/)
+const vonWerbung = ausAnzeige || /^\/extensions(\/|$)/.test(location.pathname);
+const WHATSAPP_WERBUNG = 'https://wa.me/4917662839112?text=' + encodeURIComponent('Hallo Antonietta, ich komme über deine Google-Anzeige und interessiere mich für Extensions. Wann hast du einen Termin frei?');
+
+// Wer auf eine Anzeige tippt, soll immer auf den Seiten für die Werbung landen, auch wenn Google noch eine alte Adresse benutzt
+// (zum Beispiel bei Links, die Google selbst an die Anzeige hängt). Rechtstexte, Tour und Kurs sind ausgenommen.
+const WERBESEITEN = { '/': '', '/preise/': 'preise/', '/weihnachten/': 'weihnachten/', '/neukundenrabatt/': 'neukunden/', '/best-friends/': 'best-friends/', '/mobiler-service/': 'mobil/', '/termin/': 'termin/', '/haarverlaengerung/': '' };
+['mainz', 'wiesbaden', 'worms', 'alzey', 'bad-kreuznach', 'bingen', 'ingelheim', 'nieder-olm'].forEach((o) => { WERBESEITEN['/haarverlaengerung-' + o + '/'] = o + '/'; });
+const werbeseite = anzeigenklick && !adresse.has('tour') ? WERBESEITEN[location.pathname.replace(/index\.html$/, '')] ?? (/^\/haarverlaengerung-/.test(location.pathname) ? '' : undefined) : undefined;
+if (werbeseite !== undefined) location.replace('/extensions/' + werbeseite + location.search + location.hash);
+
+// Eigene Zählung, ohne Cookies und ohne Google: Wie viele Leute kommen über Anzeigen, und wie viele rufen an, schreiben oder buchen?
+// Gesendet wird nur „Anruf, Seite /extensions/“, gespeichert nur eine Summe pro Tag (keine IP-Adresse, keine Kennung, kein Profil).
+// Buchungen zählt der Shop selbst.
+function werbungZaehlen(art) {
+  if (!ausAnzeige || nichtZaehlen || werbeseite !== undefined || navigator.webdriver) return;
+  fetch(SHOP_ADRESSE + '/api/werbung', { method: 'POST', mode: 'no-cors', credentials: 'omit', referrerPolicy: 'origin', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ art, seite: location.pathname }) })
+    .catch(() => { /* Zählen darf nie stören */ });
+}
+if (anzeigenklick) werbungZaehlen('besuch');
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[href]');
+  if (!a) return;
+  const art = a.href.startsWith('tel:') ? 'anruf' : a.href.includes('wa.me/') ? 'whatsapp' : a.href.startsWith('mailto:') ? 'email' : /\/gutschein$/.test(a.href) ? 'gutschein' : '';
+  if (art) werbungZaehlen(art);
+});
+
+// Angebote nach Datum, damit nie ein abgelaufener Preis stehen bleibt: data-bis = letzter Tag, data-ab = erster Tag (Ortszeit Saulheim)
+const HEUTE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(new Date());
+document.querySelectorAll('[data-bis]').forEach((el) => { if (HEUTE > el.dataset.bis) el.hidden = true; });
+document.querySelectorAll('[data-ab]').forEach((el) => { if (HEUTE >= el.dataset.ab) el.hidden = false; });
+
+if (vonWerbung) {
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || !ausAnzeige || a.host !== location.host || !/^https?:$/.test(a.protocol)) return;
+    const ziel = new URL(a.href);
+    if (ziel.pathname === location.pathname && a.getAttribute('href').includes('#')) return; // Sprung auf derselben Seite
+    ziel.searchParams.set('von', 'anzeige');
+    a.href = ziel.href;
+  }, true);
+
+  // WhatsApp-Links ohne eigenen Text: Antonietta sieht in der Nachricht sofort, dass die Kundin über Google kam
+  document.querySelectorAll('a[href="https://wa.me/4917662839112"]').forEach((a) => { a.href = WHATSAPP_WERBUNG; });
+
+  (function kontaktLeiste() {
+    document.body.classList.add('mit-leiste');
+    let leiste = document.querySelector('.kontakt-leiste');
+    if (!leiste) {
+      const beimBuchen = /^\/termin(\/|$)/.test(location.pathname); // die Seiten unter /extensions/ bringen ihre Leiste selbst mit
+      // „Termin“ führt dahin, wo auch der Buchen-Knopf der Seite hinführt (Tour-Seite: Buchung auf derselben Seite)
+      const buchen = document.querySelector('main a[href="#buchen"]') || document.querySelector('main a[href*="termin/"]');
+      leiste = document.createElement('nav');
+      leiste.className = 'kontakt-leiste';
+      leiste.setAttribute('aria-label', beimBuchen ? 'Anrufen oder schreiben' : 'Anrufen, schreiben oder buchen');
+      leiste.innerHTML = '<a class="kl-anruf" href="tel:+4917662839112"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M4 5c0-.6.4-1 1-1h3l2 5-2 1.5a11 11 0 0 0 5.5 5.5L15 14l5 2v3c0 .6-.4 1-1 1A15 15 0 0 1 4 5Z" stroke-linecap="round" stroke-linejoin="round"/></svg>Anrufen</a>'
+        + '<a class="kl-wa" target="_blank" rel="noopener" href="' + WHATSAPP_WERBUNG + '"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>WhatsApp</a>'
+        + (beimBuchen ? '' : '<a class="kl-termin"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke-linecap="round"/></svg>Termin</a>');
+      const termin = leiste.querySelector('.kl-termin');
+      if (termin) termin.href = buchen ? buchen.getAttribute('href') : '/termin/#buchen';
+      document.body.appendChild(leiste);
+    }
+    // Tastatur offen (Formular ausfüllen): Leiste kurz weg, damit sie keine Felder verdeckt
+    const sicht = window.visualViewport;
+    if (sicht) {
+      let breite = sicht.width, hoch = sicht.height;
+      sicht.addEventListener('resize', () => {
+        if (Math.abs(sicht.width - breite) > 1) { breite = sicht.width; hoch = 0; } // gedreht oder gezoomt
+        hoch = Math.max(hoch, sicht.height);
+        const imFeld = /^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test(document.activeElement ? document.activeElement.tagName : '');
+        leiste.classList.toggle('weg', imFeld && hoch - sicht.height > 160);
+      });
+    }
+  })();
+}
+
+// ==========================================================================
+// Einwilligung (Cookie-Hinweis) und Google
+// Ohne Zustimmung wird nichts von Google geladen. Man kann allem zustimmen, alles ablehnen oder einzeln auswählen:
+//   statistik = Google Analytics, werbung = Google Ads (Erfolg der Anzeigen), karte = Google Maps
+// Gespeichert wird die Entscheidung in „cookieConsent“ (accepted/declined) und bei einzelner Auswahl zusätzlich in „cookieZwecke“.
+// Der Shop liest dieselben Cookies. „declined“ + „cookieZwecke=statistik“ heißt: abgelehnt bis auf die Statistik.
 // ==========================================================================
 const GA_MEASUREMENT_ID = 'G-C5ZKHMRC6G';
 const GOOGLE_ADS_ID = 'AW-18436556217';
+const SHARED_CONSENT_DOMAIN = 'antonietta-hairextensions.de';
+const ZWECKE = [
+  ['statistik', 'Statistik', 'Google Analytics: Wie wird die Website genutzt?'],
+  ['werbung', 'Erfolg unserer Anzeigen', 'Google Ads: Führt eine Anzeige zu einem Anruf oder Termin?'],
+  ['karte', 'Karte', 'Google Maps auf der Startseite anzeigen'],
+];
+const cookieLesen = (name) => (document.cookie.match(new RegExp('(?:^|; )' + name + '=([\\w.]*)')) || [])[1] || '';
+const speicherLesen = (name) => { try { return localStorage.getItem(name) || ''; } catch (e) { return ''; } };
+const speicherSetzen = (name, wert) => { try { if (wert) localStorage.setItem(name, wert); else localStorage.removeItem(name); } catch (e) { /* Speicher gesperrt: der Cookie reicht */ } };
 
-function loadGoogleAnalytics() {
-  if (window.gaLoaded) return;
-  window.gaLoaded = true;
+// Aktuelle Entscheidung: null = noch keine, sonst Liste der erlaubten Zwecke (leer = alles abgelehnt)
+function einwilligung() {
+  const wahl = cookieLesen('cookieConsent') || speicherLesen('cookieConsent');
+  if (wahl === 'accepted') return ZWECKE.map((z) => z[0]);
+  if (wahl !== 'declined') return null;
+  return (cookieLesen('cookieZwecke') || speicherLesen('cookieZwecke')).split('.').filter((z) => ZWECKE.some((x) => x[0] === z));
+}
+const erlaubt = (zweck) => (einwilligung() || []).includes(zweck);
 
-  const script = document.createElement('script');
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
-  document.head.appendChild(script);
+function einwilligungSpeichern(liste) {
+  const alle = liste.length === ZWECKE.length;
+  const wahl = alle ? 'accepted' : 'declined', teile = alle ? '' : liste.join('.');
+  const domain = location.hostname.endsWith(SHARED_CONSENT_DOMAIN) ? '; domain=.' + SHARED_CONSENT_DOMAIN : '';
+  const ende = '; path=/; SameSite=Lax' + domain + (location.protocol === 'https:' ? '; Secure' : '');
+  document.cookie = 'cookieConsent=' + wahl + '; max-age=31536000' + ende;
+  document.cookie = 'cookieZwecke=' + teile + '; max-age=' + (teile ? 31536000 : 0) + ende;
+  speicherSetzen('cookieConsent', wahl);
+  speicherSetzen('cookieZwecke', teile);
+}
 
-  window.dataLayer = window.dataLayer || [];
-  function gtag() { window.dataLayer.push(arguments); }
-  window.gtag = gtag;
-  gtag('consent', 'default', { ad_storage: 'granted', analytics_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'denied' });
-  gtag('js', new Date());
-  gtag('config', GA_MEASUREMENT_ID, { anonymize_ip: true });
-  gtag('config', GOOGLE_ADS_ID);
+function googleLaden() {
+  if (LOKAL) return; // Vorschau auf dem eigenen Rechner: nie mitzählen
+  const statistik = erlaubt('statistik'), werbung = erlaubt('werbung');
+  const stand = { ad_storage: werbung ? 'granted' : 'denied', analytics_storage: statistik ? 'granted' : 'denied', ad_user_data: werbung ? 'granted' : 'denied', ad_personalization: 'denied' };
+  if (window.gaLoaded) { if (window.gtag) window.gtag('consent', 'update', stand); }
+  if (!statistik && !werbung) return;
+  window['ga-disable-' + GA_MEASUREMENT_ID] = !statistik;
+  window['ga-disable-' + GOOGLE_ADS_ID] = !werbung;
+  if (!window.gaLoaded) {
+    window.gaLoaded = {};
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtag/js?id=' + (statistik ? GA_MEASUREMENT_ID : GOOGLE_ADS_ID);
+    document.head.appendChild(script);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function gtag() { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', stand);
+    window.gtag('js', new Date());
+  }
+  if (statistik && !window.gaLoaded.statistik) { window.gaLoaded.statistik = true; window.gtag('config', GA_MEASUREMENT_ID, { anonymize_ip: true, allow_google_signals: false }); }
+  if (werbung && !window.gaLoaded.werbung) { window.gaLoaded.werbung = true; window.gtag('config', GOOGLE_ADS_ID); }
+}
+
+// Widerruf: Google abschalten und die Cookies löschen (Analytics: _ga…, Ads: _gcl…, _gac…)
+function googleEntfernen(zwecke) {
+  const weg = [...(zwecke.includes('statistik') ? [] : ['_ga', '_gid', '_gat']), ...(zwecke.includes('werbung') ? [] : ['_gcl', '_gac'])];
+  if (!zwecke.includes('statistik')) window['ga-disable-' + GA_MEASUREMENT_ID] = true;
+  if (!zwecke.includes('werbung')) window['ga-disable-' + GOOGLE_ADS_ID] = true;
+  const domains = ['', location.hostname, '.' + location.hostname.replace(/^www\./, ''), '.' + SHARED_CONSENT_DOMAIN];
+  document.cookie.split(';').forEach((c) => {
+    const name = c.split('=')[0].trim();
+    if (!weg.some((w) => name.startsWith(w))) return;
+    domains.forEach((d) => { document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + (d ? '; domain=' + d : ''); });
+  });
 }
 
 // Google Ads Conversions. window.gtag gibt es nur nach "Akzeptieren", ohne Einwilligung wird also nichts gesendet.
@@ -38,30 +176,31 @@ const GOOGLE_ADS_CONVERSION = `${GOOGLE_ADS_ID}/cdbwCJOuoJUdELmLntdE`;
 // Aktion "Termin vereinbaren" in Google Ads: nur eine abgeschlossene Online-Buchung (Meldung aus dem Buchungsfenster),
 // nicht mehr Klicks auf „Termin buchen“-Links, sonst würde jeder Seitenaufruf der Buchung als Termin zählen.
 const GOOGLE_ADS_CONVERSION_TERMIN = `${GOOGLE_ADS_ID}/RglCCJCuoJUdELmLntdE`;
-function trackingOn() { return window.gtag && localStorage.getItem('cookieConsent') === 'accepted'; }
+function kontaktZaehlen(art) {
+  if (!window.gtag) return;
+  if (erlaubt('statistik')) window.gtag('event', 'kontakt_klick', { kontakt_art: art, send_to: GA_MEASUREMENT_ID }); // erscheint in Google Analytics
+  if (erlaubt('werbung')) window.gtag('event', 'conversion', { send_to: GOOGLE_ADS_CONVERSION });
+}
 document.addEventListener('click', (e) => {
   const link = e.target.closest && e.target.closest('a[href^="tel:"], a[href*="wa.me/"], a[href^="mailto:"]');
-  if (!link || !trackingOn()) return;
-  const art = link.href.startsWith('tel:') ? 'anruf' : (link.href.includes('wa.me/') ? 'whatsapp' : 'email');
-  window.gtag('event', 'kontakt_klick', { kontakt_art: art }); // erscheint in Google Analytics
-  window.gtag('event', 'conversion', { send_to: GOOGLE_ADS_CONVERSION });
+  if (link) kontaktZaehlen(link.href.startsWith('tel:') ? 'anruf' : (link.href.includes('wa.me/') ? 'whatsapp' : 'email'));
 });
 
 // Abgeschlossene Buchung: Das Buchungsfenster (Shop) meldet sie per postMessage. Gezählt wird nur mit Einwilligung,
 // pro Buchungs-ID einmal (transaction_id verhindert zusätzlich Doppelzählung in Google Ads).
-const BOOKING_ORIGINS = ['https://shop.antonietta-hairextensions.de'];
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) BOOKING_ORIGINS.push('http://localhost:3000');
 window.addEventListener('message', (e) => {
-  if (!BOOKING_ORIGINS.includes(e.origin) || !e.data || e.data.type !== 'antonietta-termin-gebucht') return;
+  if (e.origin !== SHOP_ADRESSE || !e.data) return;
+  if (e.data.type === 'antonietta-termin-kontakt') { kontaktZaehlen('whatsapp'); werbungZaehlen('whatsapp'); return; } // „Per WhatsApp buchen“ im Buchungsfenster
+  if (e.data.type !== 'antonietta-termin-gebucht') return;
   const id = String(e.data.id || '').replace(/[^\w-]/g, '').slice(0, 64);
-  if (!id || !trackingOn()) return;
+  if (!id || !window.gtag) return;
   try {
     if (sessionStorage.getItem('terminGezaehlt:' + id)) return;
     sessionStorage.setItem('terminGezaehlt:' + id, '1');
   } catch (err) { /* ohne sessionStorage trotzdem zählen, Google Ads entdoppelt über transaction_id */ }
   const behandlung = String(e.data.service || '').replace(/[^\w-]/g, '').slice(0, 40);
-  window.gtag('event', 'termin_gebucht', { behandlung, transaction_id: id }); // Google Analytics
-  window.gtag('event', 'conversion', { send_to: GOOGLE_ADS_CONVERSION_TERMIN, transaction_id: id });
+  if (erlaubt('statistik')) window.gtag('event', 'termin_gebucht', { behandlung, transaction_id: id, send_to: GA_MEASUREMENT_ID }); // Google Analytics
+  if (erlaubt('werbung')) window.gtag('event', 'conversion', { send_to: GOOGLE_ADS_CONVERSION_TERMIN, transaction_id: id });
 });
 
 function loadMap() {
@@ -73,30 +212,53 @@ function loadMap() {
   frame.height = '320';
   frame.style.border = '0';
   frame.allowFullscreen = true;
-  frame.referrerPolicy = 'no-referrer-when-downgrade';
+  frame.referrerPolicy = 'strict-origin-when-cross-origin'; // nur die Domain, nicht die ganze Adresse (dort kann eine Klick-Kennung stehen)
   frame.title = 'Standort Antonietta Hair Extensions Studio auf Google Maps';
   box.replaceChildren(frame);
 }
 const mapLoadBtn = document.getElementById('mapLoad');
 if (mapLoadBtn) mapLoadBtn.addEventListener('click', loadMap);
 
+// Cookie-Hinweis: überall gleicher Text, „Ablehnen“ und „Akzeptieren“ gleich groß und gleich auffällig, dazu eine Auswahl im Einzelnen.
+// Er steht auf jeder Seite schon im HTML und wird hier vervollständigt.
 const cookieConsent = document.getElementById('cookieConsent');
-const cookieAccept = document.getElementById('cookieAccept');
-const cookieDecline = document.getElementById('cookieDecline');
-// Die Auswahl gilt auch für den Shop (shop.antonietta-hairextensions.de): zusätzlich zum lokalen Speicher
-// wird sie in einem Cookie für die gesamte Domain abgelegt, damit der Shop nicht noch einmal fragt.
-const SHARED_CONSENT_DOMAIN = 'antonietta-hairextensions.de';
-function setSharedConsent(value) {
-  if (!location.hostname.endsWith(SHARED_CONSENT_DOMAIN)) return;
-  document.cookie = `cookieConsent=${value}; domain=.${SHARED_CONSENT_DOMAIN}; path=/; max-age=31536000; SameSite=Lax; Secure`;
+const consentChoice = einwilligung();
+// Entscheidung aus früheren Besuchen in beiden Speichern gleich halten (der Shop liest nur das Cookie)
+if (consentChoice) einwilligungSpeichern(consentChoice);
+
+function cookieHinweisZeigen(auswahlOffen) {
+  if (!cookieConsent) return;
+  const innen = cookieConsent.querySelector('.cookie-consent-inner');
+  const jetzt = einwilligung() || [];
+  cookieConsent.setAttribute('role', 'region');
+  cookieConsent.setAttribute('aria-label', 'Cookie-Einstellungen');
+  innen.innerHTML = '<div class="cookie-consent-text"><p>Dürfen wir Google Analytics (Statistik), Google Ads (Erfolg unserer Anzeigen) und Google Maps (Karte) nutzen? Dabei werden Cookies gesetzt und Daten an Google übertragen, auch in die USA. Deine Einwilligung ist freiwillig. Du kannst sie jederzeit unten auf jeder Seite unter „Cookie-Einstellungen“ widerrufen.</p>'
+    + '<p class="cookie-links"><a href="/datenschutz/">Datenschutz</a><a href="/impressum/">Impressum</a><button type="button" id="cookieMehr" aria-expanded="false" aria-controls="cookieAuswahl">Einzeln auswählen</button></p>'
+    + '<fieldset class="cookie-auswahl" id="cookieAuswahl" hidden><legend>Das darf Google nutzen:</legend>'
+    + ZWECKE.map(([id, name, info]) => '<label><input type="checkbox" value="' + id + '"' + (jetzt.includes(id) ? ' checked' : '') + '><span><b>' + name + '</b>' + info + '</span></label>').join('')
+    + '<button type="button" class="btn" id="cookieSpeichern">Auswahl speichern</button></fieldset></div>'
+    + '<div class="cookie-consent-buttons"><button type="button" class="btn" id="cookieDecline">Ablehnen</button><button type="button" class="btn" id="cookieAccept">Akzeptieren</button></div>';
+  const mehr = innen.querySelector('#cookieMehr'), auswahl = innen.querySelector('#cookieAuswahl');
+  const aufklappen = (auf) => { auswahl.hidden = !auf; mehr.setAttribute('aria-expanded', String(auf)); };
+  mehr.addEventListener('click', () => aufklappen(auswahl.hidden));
+  if (auswahlOffen) aufklappen(true);
+  innen.querySelector('#cookieDecline').addEventListener('click', () => entscheiden([]));
+  innen.querySelector('#cookieAccept').addEventListener('click', () => entscheiden(ZWECKE.map((z) => z[0])));
+  innen.querySelector('#cookieSpeichern').addEventListener('click', () => entscheiden([...auswahl.querySelectorAll('input:checked')].map((i) => i.value)));
+  cookieConsent.classList.add('show');
 }
-function readSharedConsent() {
-  const m = document.cookie.match(/(?:^|; )cookieConsent=(accepted|declined)/);
-  return m ? m[1] : null;
+
+function entscheiden(zwecke) {
+  const vorher = einwilligung() || [];
+  einwilligungSpeichern(zwecke);
+  cookieConsent.classList.remove('show');
+  if (vorher.some((z) => !zwecke.includes(z))) googleEntfernen(zwecke);
+  googleLaden();
+  if (zwecke.includes('karte')) loadMap();
+  const alles = zwecke.length === ZWECKE.length;
+  if (!alles) speicherSetzen('offerPopupShown', '');
+  maybeShowOfferPopup(alles);
 }
-if (!localStorage.getItem('cookieConsent') && readSharedConsent()) localStorage.setItem('cookieConsent', readSharedConsent());
-else if (localStorage.getItem('cookieConsent') && !readSharedConsent()) setSharedConsent(localStorage.getItem('cookieConsent'));
-const consentChoice = localStorage.getItem('cookieConsent');
 
 // Neukundenrabatt-Popup: erscheint nach der Cookie-Entscheidung. Nur bei Zustimmung wird gemerkt,
 // wann es zuletzt gezeigt wurde (höchstens alle 14 Tage). Bei Ablehnung wird nichts gespeichert.
@@ -106,7 +268,7 @@ const offerPopupDismiss = document.getElementById('offerPopupDismiss');
 const OFFER_POPUP_INTERVAL_DAYS = 14;
 
 function maybeShowOfferPopup(persist) {
-  if (!offerPopup) return;
+  if (!offerPopup || vonWerbung || HEUTE > '2026-12-31') return; // Das Neukundenangebot endet am 31.12.2026
   // Nur auf der Startseite: Landingpages (Weihnachten, Orte, Preise, Buchung) sollen nicht unterbrochen werden
   if (!/^\/(index\.html)?$/.test(location.pathname)) return;
   if (persist) {
@@ -127,58 +289,19 @@ function closeOfferPopup() {
 if (offerPopupClose) offerPopupClose.addEventListener('click', closeOfferPopup);
 if (offerPopupDismiss) offerPopupDismiss.addEventListener('click', closeOfferPopup);
 
-if (consentChoice === 'accepted') {
-  loadGoogleAnalytics();
-  loadMap();
-  maybeShowOfferPopup(true);
-} else if (!consentChoice && cookieConsent) {
-  cookieConsent.classList.add('show');
-} else if (consentChoice === 'declined') {
-  localStorage.removeItem('offerPopupShown');
+if (!consentChoice) cookieHinweisZeigen(false);
+else {
+  googleLaden();
+  if (consentChoice.includes('karte')) loadMap();
+  if (consentChoice.length === ZWECKE.length) maybeShowOfferPopup(true);
+  else speicherSetzen('offerPopupShown', '');
 }
 
-if (cookieAccept) {
-  cookieAccept.addEventListener('click', () => {
-    localStorage.setItem('cookieConsent', 'accepted');
-    setSharedConsent('accepted');
-    cookieConsent.classList.remove('show');
-    loadGoogleAnalytics();
-    loadMap();
-    maybeShowOfferPopup(true);
-  });
-}
-
-// Widerruf: GA deaktivieren und bereits gesetzte _ga-Cookies löschen
-function revokeGoogleAnalytics() {
-  window[`ga-disable-${GA_MEASUREMENT_ID}`] = true;
-  window[`ga-disable-${GOOGLE_ADS_ID}`] = true;
-  const domains = ['', location.hostname, '.' + location.hostname.replace(/^www\./, '')];
-  document.cookie.split(';').forEach((c) => {
-    const name = c.split('=')[0].trim();
-    if (!name.startsWith('_ga')) return;
-    domains.forEach((d) => {
-      document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d ? '; domain=' + d : ''}`;
-    });
-  });
-}
-
-if (cookieDecline) {
-  cookieDecline.addEventListener('click', () => {
-    const wasAccepted = localStorage.getItem('cookieConsent') === 'accepted';
-    localStorage.setItem('cookieConsent', 'declined');
-    setSharedConsent('declined');
-    cookieConsent.classList.remove('show');
-    if (wasAccepted) revokeGoogleAnalytics();
-    localStorage.removeItem('offerPopupShown');
-    maybeShowOfferPopup(false);
-  });
-}
-
-// "Cookie-Einstellungen" im Footer: Banner erneut öffnen, um Einwilligung zu ändern
+// „Cookie-Einstellungen“ im Seitenfuß: Hinweis wieder öffnen, die bisherige Auswahl ist angehakt
 document.querySelectorAll('.cookie-settings-link').forEach((link) => {
   link.addEventListener('click', (e) => {
     e.preventDefault();
-    if (cookieConsent) cookieConsent.classList.add('show');
+    cookieHinweisZeigen(true);
   });
 });
 
@@ -421,7 +544,7 @@ if (lengthPopup) {
 (function giftBanner() {
   const b = document.getElementById('giftBanner');
   if (!b) return;
-  if (Date.now() > new Date('2027-01-07T00:00:00').getTime()) { b.classList.add('hidden'); return; }
+  if (vonWerbung || Date.now() > new Date('2027-01-07T00:00:00').getTime()) { b.classList.add('hidden'); return; }
   const x = document.getElementById('giftBannerClose');
   if (x) x.addEventListener('click', () => b.classList.add('hidden'));
 })();
@@ -485,8 +608,8 @@ window.antoniettaTour = (function () {
   const hilfen = { SHOP, esc, slug, tagLang, tagKurz, euro, plaetze, dots, link, laden };
 
   const teaser = document.querySelectorAll('[data-tour-teaser]');
-  // Keine Karte auf der Tour-Seite, beim Buchen und auf den Rechtsseiten
-  const ohneKarte = /^\/(tour|tour-[^/]*|termin|terminbedingungen|datenschutz|impressum)(\/|$)/.test(location.pathname);
+  // Keine Karte auf der Tour-Seite, beim Buchen, auf den Rechtsseiten und für Leute aus der Werbung
+  const ohneKarte = vonWerbung || /^\/(tour|tour-[^/]*|termin|terminbedingungen|datenschutz|impressum)(\/|$)/.test(location.pathname);
   if (ohneKarte && !teaser.length) return hilfen;
 
   laden().then((d) => {

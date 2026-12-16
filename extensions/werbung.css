@@ -1,0 +1,229 @@
+/* ==========================================================================
+   Seiten nur für Leute aus der Werbung (alles unter /extensions/).
+   Ergänzt style.css. Keine Schriften oder Dateien von fremden Anbietern.
+   ========================================================================== */
+.wb { font-size: 17px; line-height: 1.55; }
+.wb [hidden] { display: none !important; }
+.wb h2 { font-size: clamp(26px, 6.6vw, 38px); line-height: 1.18; text-align: center; margin-bottom: 10px; }
+.wb-breite { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
+.wb-teil { padding: 46px 0; }
+.wb-hell { background: #f8f5ef; }
+.wb-text { max-width: 560px; margin: 0 auto 22px; text-align: center; color: #4d4a45; }
+
+/* Knöpfe: groß genug für den Daumen */
+.wb-knopf { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 12px 20px; border-radius: 12px; font-size: 18px; font-weight: 700; line-height: 1.25; text-align: center; text-decoration: none; border: 2px solid transparent; transition: filter .2s ease, background .2s ease, color .2s ease; }
+.wb-knopf svg { flex: none; }
+.wb-knopf:hover { filter: brightness(1.07); }
+.wb-gold { background: var(--gold); color: var(--black); }
+.wb-wa { background: #25d366; color: #06230f; }
+.wb-rand { border-color: rgba(255,255,255,.55); color: var(--white); }
+.wb-rand:hover { background: var(--white); color: var(--black); }
+.wb-schwarz { background: var(--black); color: var(--white); }
+.wb a:focus-visible, .wb summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+/* Kopf */
+.wb-kopf { background: var(--black); border-bottom: 1px solid rgba(184,151,90,.45); }
+.wb-kopf .wb-breite { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding-top: 7px; padding-bottom: 7px; }
+.wb-logo { display: flex; align-items: center; gap: 9px; color: var(--white); text-decoration: none; font-family: 'Georgia', serif; font-weight: 600; font-size: 15px; line-height: 1.2; letter-spacing: .4px; }
+.wb-logo img { width: auto; height: 36px; }
+.wb-logo small { display: block; color: var(--gold); font-size: 12px; }
+.wb-sterne { color: var(--white); font-size: 13px; line-height: 1.25; text-align: right; text-decoration: none; }
+.wb-sterne b { display: block; color: #e2bd74; font-size: 14px; letter-spacing: 1.5px; }
+.wb-kopf-tel { display: none; }
+
+/* Erstes Bild: Überschrift, Vorher/Nachher, Preis, Buchen */
+.wb-oben { background: var(--black); color: var(--white); padding: 16px 0 34px; }
+.wb-ort { color: #d9b877; font-size: 14px; font-weight: 700; letter-spacing: .3px; margin-bottom: 4px; }
+.wb-oben h1 { font-size: clamp(29px, 8.3vw, 56px); line-height: 1.12; letter-spacing: 0; margin-bottom: 11px; }
+.wb-oben h1 em { color: #e2bd74; display: block; }
+.wb-vn { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin: 0 -18px 18px; }
+.wb-vn div { position: relative; height: clamp(196px, 58vw, 420px); overflow: hidden; }
+.wb-vn img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
+.wb-vn span { position: absolute; left: 10px; top: 10px; padding: 4px 11px; border-radius: 999px; font-size: 13px; font-weight: 700; background: rgba(10,10,10,.78); color: var(--white); }
+.wb-vn div + div span { background: #d9b877; color: var(--black); }
+.wb-preis { display: flex; align-items: center; gap: 13px; margin-bottom: 14px; }
+.wb-preis strong { font: 400 clamp(40px, 11.6vw, 58px)/1 'Georgia', serif; color: var(--white); white-space: nowrap; }
+.wb-preis span { font-size: 14px; line-height: 1.35; color: rgba(255,255,255,.86); padding-left: 13px; border-left: 2px solid rgba(217,184,119,.8); }
+.wb-preis span b { color: var(--white); font-size: 15px; }
+.wb-was { color: rgba(255,255,255,.88); margin: 0 0 16px; }
+@media (max-width: 380px) {
+  .wb-preis { gap: 10px; }
+  .wb-preis strong { font-size: 37px; }
+  .wb-preis span { font-size: 13px; padding-left: 10px; }
+  .wb-preis span b { font-size: 14px; }
+}
+.wb-knoepfe { display: grid; gap: 11px; }
+.wb-klein { color: rgba(255,255,255,.68); font-size: 14px; margin-top: 13px; }
+.wb-frei { margin-top: 20px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.16); }
+.wb-frei p { font-weight: 700; margin-bottom: 9px; }
+.wb-tage { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.wb-tage a { display: grid; place-items: center; min-height: 60px; padding: 7px 2px; border-radius: 11px; border: 1px solid rgba(217,184,119,.65); color: var(--white); text-decoration: none; line-height: 1.2; transition: background .2s ease, color .2s ease; }
+.wb-tage a:hover { background: var(--gold); color: var(--black); }
+.wb-tage small { font-size: 13px; opacity: .8; }
+.wb-tage b { font-size: 17px; }
+
+/* Gute Gründe */
+.wb-gut { background: #141210; color: var(--white); border-top: 1px solid rgba(184,151,90,.35); }
+.wb-gut ul { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; list-style: none; padding: 22px 0; }
+.wb-gut li { display: flex; gap: 9px; align-items: flex-start; font-size: 15px; line-height: 1.35; }
+.wb-gut svg { flex: none; color: #d9b877; margin-top: 1px; }
+
+/* Foto schicken */
+.wb-foto .wb-knopf { max-width: 460px; margin: 0 auto; }
+.wb-oder { text-align: center; margin-top: 15px; color: #4d4a45; }
+.wb-oder a { color: var(--black); font-weight: 700; white-space: nowrap; }
+
+/* Ergebnisse: am Handy zur Seite wischen */
+.wb-bilder { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 20px -18px 0; padding: 0 18px 8px; scrollbar-width: none; }
+.wb-bilder::-webkit-scrollbar { display: none; }
+.wb-bilder img { flex: 0 0 66%; width: 66%; height: 320px; object-fit: cover; object-position: 50% 25%; border-radius: 14px; scroll-snap-align: center; background: #e9e4da; }
+
+/* Bewertungen */
+.wb-stimmen { display: grid; gap: 13px; margin-top: 22px; }
+.wb-stimmen blockquote { background: var(--white); border: 1px solid #e8e0d0; border-radius: 14px; padding: 19px 20px; }
+.wb-stimmen b { color: #b98a2e; letter-spacing: 2px; }
+.wb-stimmen p { font-family: 'Georgia', serif; font-size: 18px; line-height: 1.45; margin: 5px 0 7px; }
+.wb-stimmen cite { font-style: normal; font-size: 14px; color: #6a655c; }
+.wb-mehr { text-align: center; margin-top: 18px; font-size: 16px; }
+.wb-mehr a { color: #6f5526; font-weight: 700; }
+
+/* Ablauf */
+.wb-ablauf { display: grid; gap: 18px; list-style: none; margin-top: 24px; }
+.wb-ablauf li { display: grid; grid-template-columns: 46px 1fr; gap: 14px; align-items: start; }
+.wb-ablauf i { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--black); color: #e2bd74; font: 400 20px/1 'Georgia', serif; }
+.wb-ablauf strong { display: block; font-size: 19px; font-family: 'Georgia', serif; font-weight: 400; }
+.wb-ablauf span { color: #4d4a45; }
+
+/* Preise */
+.wb-preise { display: grid; gap: 13px; margin-top: 22px; }
+.wb-preise a { display: grid; grid-template-columns: 1fr auto; gap: 3px 14px; align-items: center; background: var(--white); border: 1px solid #e0d6c2; border-radius: 14px; padding: 17px 18px; text-decoration: none; color: var(--black); transition: border-color .2s ease; }
+.wb-preise a:hover { border-color: var(--gold); }
+.wb-preise strong { font-family: 'Georgia', serif; font-weight: 400; font-size: 21px; line-height: 1.25; }
+.wb-preise b { font-size: 21px; text-align: right; white-space: nowrap; }
+.wb-preise span { grid-column: 1 / -1; color: #57534b; font-size: 15px; line-height: 1.4; }
+
+/* Antonietta */
+.wb-ich { display: grid; gap: 18px; }
+.wb-ich img { width: 100%; height: 340px; object-fit: cover; object-position: 50% 12%; border-radius: 14px; }
+.wb-ich h2 { text-align: left; }
+.wb-ich p { color: #4d4a45; }
+.wb-ich p + p { margin-top: 10px; }
+
+/* Fragen */
+.wb-fragen { max-width: 720px; margin: 20px auto 0; display: grid; gap: 10px; }
+.wb-fragen details { background: var(--white); border: 1px solid #e0d6c2; border-radius: 12px; }
+.wb-fragen summary { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 56px; padding: 13px 17px; font-weight: 700; cursor: pointer; list-style: none; }
+.wb-fragen summary::-webkit-details-marker { display: none; }
+.wb-fragen summary::after { content: '+'; flex: none; color: #8a6a2f; font-size: 24px; line-height: 1; transition: transform .2s ease; }
+.wb-fragen details[open] summary::after { transform: rotate(45deg); }
+.wb-fragen p { padding: 0 17px 17px; color: #4d4a45; }
+
+/* Kontakt */
+.wb-kontakt { background: var(--black); color: var(--white); text-align: center; }
+.wb-kontakt .wb-knoepfe { max-width: 460px; margin: 20px auto 0; }
+.wb-kontakt p { color: rgba(255,255,255,.82); max-width: 520px; margin: 0 auto; }
+.wb-kontakt .wb-adresse { margin-top: 26px; font-size: 16px; line-height: 1.7; }
+.wb-adresse a { color: #e2bd74; font-weight: 700; }
+.wb-fuss { background: var(--black); color: rgba(255,255,255,.62); border-top: 1px solid rgba(255,255,255,.13); font-size: 14px; text-align: center; padding: 22px 0 26px; }
+.wb-fuss nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin-bottom: 10px; }
+.wb-fuss a { color: rgba(255,255,255,.8); display: inline-block; padding: 5px 0; }
+
+@media (min-width: 700px) {
+  .wb-knoepfe.wb-zwei { grid-template-columns: 1fr 1fr; }
+  .wb-gut ul { grid-template-columns: repeat(4, auto); justify-content: space-between; }
+  .wb-stimmen, .wb-ablauf, .wb-preise { grid-template-columns: repeat(3, 1fr); }
+  .wb-ablauf li { grid-template-columns: 1fr; }
+  .wb-preise a { align-content: start; }
+  .wb-preise.wb-paar { grid-template-columns: 1fr 1fr; max-width: 720px; margin-left: auto; margin-right: auto; }
+  .wb-bilder { margin: 24px 0 0; padding: 0; }
+  .wb-bilder img { flex: 1 1 0; width: 0; min-width: 0; height: 340px; }
+  .wb-ich { grid-template-columns: 300px 1fr; gap: 40px; align-items: center; }
+  .wb-ich img { height: 400px; }
+}
+@media (min-width: 901px) {
+  .wb-teil { padding: 72px 0; }
+  .wb-kopf-tel { display: flex; align-items: center; gap: 20px; }
+  .wb-kopf-tel a { color: var(--white); text-decoration: none; font-weight: 700; }
+  .wb-kopf-tel a:last-child { background: var(--gold); color: var(--black); border-radius: 10px; padding: 11px 18px; }
+  .wb-oben { padding: 46px 0 56px; }
+  .wb-oben .wb-breite { display: grid; grid-template-columns: 1.02fr 1fr; grid-template-rows: auto 1fr; column-gap: 54px; }
+  .wb-titel, .wb-angebot { grid-column: 1; }
+  .wb-titel { align-self: end; }
+  .wb-preis { margin: 22px 0 18px; }
+  .wb-preis span { font-size: 17px; }
+  .wb-preis span b { font-size: 18px; }
+  .wb-vn { grid-column: 2; grid-row: 1 / span 2; margin: 0; align-self: center; border-radius: 16px; overflow: hidden; }
+  .wb-vn div { height: 560px; }
+  .wb-ort { font-size: 16px; }
+}
+
+/* Kleine Hinweise: Bewertungen, Bedingungen, Preise */
+.wb-hinweis { max-width: 620px; margin: 16px auto 0; text-align: center; font-size: 14px; line-height: 1.5; color: #5d584f; }
+.wb-hinweis a { color: #6f5526; }
+.wb-oben .wb-hinweis, .wb-kontakt .wb-hinweis { color: rgba(255,255,255,.75); }
+.wb-oben .wb-hinweis { margin-left: 0; text-align: left; }
+.wb-oben .wb-hinweis a, .wb-kontakt .wb-hinweis a, .wb-klein a { color: #e2bd74; }
+.wb-oben.wb-kurz { padding: 18px 0 20px; }
+.wb-kurz + .wb-buchen { padding-top: 26px; }
+.wb-vorbei { margin-bottom: 12px; padding: 11px 14px; border: 1px solid rgba(217,184,119,.65); border-radius: 11px; font-size: 15px; line-height: 1.45; color: var(--white); }
+
+/* Buchung direkt auf der Seite: erst zu, ein Tipp auf „Termin“ öffnet sie */
+.wb-buchen { background: var(--white); padding-bottom: 34px; }
+.wb-buchen h2:focus { outline: none; }
+.wb-buchen .wb-text { margin-bottom: 16px; }
+.wb-rahmen { position: relative; margin: 0 -18px; border-top: 1px solid #e8e0d0; border-bottom: 1px solid #e8e0d0; min-height: 420px; background: var(--white); }
+.wb-rahmen iframe { position: relative; display: block; width: 100%; height: 640px; border: 0; background: transparent; }
+.wb-laedt { position: absolute; left: 0; right: 0; top: 120px; text-align: center; color: #5d584f; }
+.wb-rahmen.bereit .wb-laedt { display: none; }
+.wb-stoerung { margin-top: 16px; text-align: center; }
+.wb-stoerung a { color: #6f5526; font-weight: 700; }
+
+/* Preistabellen */
+.wb-tabellen { display: grid; gap: 18px; margin-top: 22px; }
+.wb-tabelle { background: var(--white); border: 1px solid #e0d6c2; border-radius: 14px; padding: 18px 16px 14px; }
+.wb-tabelle h3 { font-family: 'Georgia', serif; font-weight: 400; font-size: 22px; line-height: 1.25; }
+.wb-tabelle > p { color: #57534b; font-size: 15px; line-height: 1.45; margin: 4px 0 10px; }
+.wb-tabelle table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.wb-tabelle th, .wb-tabelle td { padding: 10px 4px; border-top: 1px solid #ece4d5; text-align: right; font-size: 16px; line-height: 1.3; white-space: nowrap; }
+.wb-tabelle thead th { border-top: 0; font-size: 14px; color: #57534b; font-weight: 700; }
+.wb-tabelle th:first-child { text-align: left; font-weight: 400; white-space: normal; }
+.wb-tabelle tbody th small { display: block; color: #6a655c; font-size: 13px; }
+.wb-tabelle td { font-weight: 700; }
+
+/* Leistungen und Angebotsbedingungen */
+.wb-karten { display: grid; gap: 13px; margin-top: 22px; }
+.wb-karte { display: grid; align-content: start; gap: 6px; background: var(--white); border: 1px solid #e0d6c2; border-radius: 14px; padding: 18px; }
+.wb-karte h3 { font-family: 'Georgia', serif; font-weight: 400; font-size: 22px; line-height: 1.25; }
+.wb-karte p { color: #4d4a45; font-size: 16px; }
+.wb-karte b { font-size: 19px; }
+.wb-karte a { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; color: #6f5526; font-weight: 700; }
+.wb-liste { max-width: 620px; margin: 18px auto 0; display: grid; gap: 11px; list-style: none; }
+.wb-liste li { display: flex; gap: 11px; align-items: flex-start; }
+.wb-liste svg { flex: none; color: #8a6a2f; margin-top: 2px; }
+.wb-zwei-preise { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+.wb-zwei-preise div { border: 1px solid rgba(217,184,119,.6); border-radius: 13px; padding: 12px 13px 13px; }
+.wb-zwei-preise small { display: block; font-size: 14px; color: rgba(255,255,255,.82); line-height: 1.35; }
+.wb-zwei-preise strong { display: block; font: 400 clamp(28px, 8.4vw, 40px)/1.15 'Georgia', serif; white-space: nowrap; }
+
+/* Einzelnes Bild im ersten Bereich */
+.wb-bild { margin: 0 -18px 18px; }
+.wb-bild img { display: block; width: 100%; height: clamp(230px, 66vw, 420px); object-fit: cover; object-position: 50% 14%; }
+.wb-bild.wb-ganz img { height: auto; object-fit: contain; }
+.wb-zusatz { margin-top: 13px; color: rgba(255,255,255,.88); }
+.wb-zusatz a { color: #e2bd74; font-weight: 700; }
+
+@media (min-width: 700px) {
+  .wb-rahmen { margin: 0 auto; max-width: 760px; border: 1px solid #e8e0d0; border-radius: 14px; overflow: hidden; }
+  .wb-tabellen { grid-template-columns: 1fr 1fr; }
+  .wb-tabelle { padding: 22px 24px 18px; }
+  .wb-karten { grid-template-columns: repeat(2, 1fr); }
+  .wb-stimmen.wb-viele { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 901px) {
+  .wb-karten { grid-template-columns: repeat(3, 1fr); }
+  .wb-bild { grid-column: 2; grid-row: 1 / span 2; margin: 0; align-self: center; border-radius: 16px; overflow: hidden; }
+  .wb-bild img { height: 560px; }
+  .wb-oben.wb-schmal .wb-breite { display: block; max-width: 800px; }
+  .wb-oben.wb-schmal .wb-knoepfe { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .wb * { transition: none !important; } }

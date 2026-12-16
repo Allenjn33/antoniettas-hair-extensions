@@ -15,7 +15,7 @@
 <meta property="og:locale" content="de_DE">
 <link rel="icon" type="image/png" href="../images/favicon.png">
 <link rel="apple-touch-icon" href="../images/favicon.png">
-<link rel="stylesheet" href="../style.css?v=73">
+<link rel="stylesheet" href="../style.css?v=74">
 <noscript><style>body{opacity:1}</style></noscript>
 <script type="application/ld+json">
 {
@@ -150,7 +150,7 @@
     <p class="offer-popup-eyebrow booking-eyebrow">Studio in Saulheim · oder bei dir zu Hause</p>
     <h1>Termin buchen</h1>
     <p class="booking-lead">Beratung kostenlos und am selben Tag. Wähl einfach unten Behandlung, Tag und Uhrzeit.</p>
-    <p class="booking-trust"><span aria-hidden="true">★★★★★</span>5,0 bei Google · 9 Bewertungen</p>
+    <p class="booking-trust"><span aria-hidden="true">★★★★★</span>5,0 bei Google · 9 Bewertungen, Stand 16.12.2026<small class="reviews-hinweis">Ob jemand wirklich bei mir war, prüfen weder Google noch ich.</small></p>
 
     <span id="buchen" style="display:block;scroll-margin-top:90px" aria-hidden="true"></span>
     <div class="booking-grid" id="bookingGrid">
@@ -268,7 +268,7 @@
     <button type="button" class="offer-popup-close" id="offerPopupClose" aria-label="Schließen">&times;</button>
     <p class="offer-popup-eyebrow">Neukunden-Angebot</p>
     <h3>Jetzt Neukundenrabatt sichern</h3>
-    <p class="offer-popup-text">65 cm Bonding Extensions aus 100% Premium-Echthaar – nur für Neukundinnen, statt 708&nbsp;€ jetzt 468&nbsp;€.</p>
+    <p class="offer-popup-text">65 cm Bonding Extensions aus 100% Premium-Echthaar, 120 Strähnen – nur für Neukundinnen, nur bis 31.12.2026: statt regulär 708&nbsp;€ jetzt 468&nbsp;€.</p>
     <div class="offer-popup-buttons">
       <a href="../neukundenrabatt/" class="btn btn-dark">Angebot ansehen</a>
       <button type="button" class="offer-popup-dismiss" id="offerPopupDismiss">Nicht jetzt</button>
@@ -301,7 +301,7 @@
   </div>
 </div>
 
-<script src="../script.js?v=39"></script>
+<script src="../script.js?v=40"></script>
 <script>
 (function(){
   // Lokal (python -m http.server 4180) gegen den lokalen Shop testen, online immer der echte Shop
@@ -309,10 +309,13 @@
   var base=shop+'/termin/einbetten';
   var frame=document.getElementById('bookingFrame'),choose=document.getElementById('bookingChoose'),start=document.getElementById('bookingStart'),grid=document.getElementById('bookingGrid');
   if(!frame||!choose||!start)return;
-  var q=new URLSearchParams(location.search),art=q.get('behandlung'),tour=q.get('tour');
+  var q=new URLSearchParams(location.search),art=q.get('behandlung'),tour=q.get('tour'),tag=/^\d{4}-\d{2}-\d{2}$/.test(q.get('tag')||'')?q.get('tag'):'';
   function open(scroll){
     var f=document.createElement('iframe');
-    f.src=base+(tour?'?tour='+encodeURIComponent(tour):art?'?behandlung='+encodeURIComponent(art):'');
+    var p=new URLSearchParams();
+    if(tour)p.set('tour',tour);else if(art){p.set('behandlung',art);if(tag)p.set('tag',tag);}
+    if(window.ausAnzeige)p.set('von','anzeige'); // kommt über eine Google-Anzeige: nur dieses eine Wort geht mit
+    f.src=base+(p.toString()?'?'+p:'');
     f.title='Termin buchen';f.loading='eager';f.style.height='900px';
     frame.innerHTML='';
     frame.appendChild(f);
@@ -329,7 +332,7 @@
   // Buchung sofort zeigen (Angebot steht oben), ohne Zwischenschritt
   open(false);
   // Von „Jetzt buchen“ kommend: direkt zum Buchungsfenster springen
-  if(art||tour||location.hash==='#buchen')setTimeout(function(){document.getElementById('buchen').scrollIntoView({block:'start'});},50);
+  if(art||tour||location.hash==='#buchen')setTimeout(function(){document.getElementById('buchen').scrollIntoView({block:'start',behavior:'instant'});},50);
 })();
 </script>
 </body>
