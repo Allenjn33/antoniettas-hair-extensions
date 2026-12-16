@@ -1256,6 +1256,23 @@ h1, h2, h3 {
   color: var(--gold);
 }
 
+/* Der Widerruf soll auf jeder Seite gut sichtbar sein (§ 356a BGB) */
+.footer-nav a[href*="vertrag-widerrufen"],
+.wb-fuss nav a[href*="vertrag-widerrufen"] {
+  opacity: 1;
+  color: var(--gold);
+  font-weight: 600;
+  border: 1px solid var(--gold);
+  padding: 8px 16px;
+  margin: 4px 0;
+}
+
+.footer-nav a[href*="vertrag-widerrufen"]:hover,
+.wb-fuss nav a[href*="vertrag-widerrufen"]:hover {
+  background: var(--gold);
+  color: var(--black);
+}
+
 .footer-bottom {
   text-align: center;
 }
